@@ -69,7 +69,7 @@ async function getProfile(userId) {
 async function loadAppIfNeeded() {
   if (appLoaded) return;
   appLoaded = true;
-  await import('./app.js?v=388');
+  await import('./app.js?v=390');
 }
 
 async function enterApp(user) {
@@ -78,6 +78,7 @@ async function enterApp(user) {
   fillUserUi(user);
   toggleViews(true);
   await loadAppIfNeeded();
+  window.dispatchEvent(new Event('planning-session-start'));
 }
 
 async function resolveUser(authUser) {

@@ -3,10 +3,11 @@ const NAMES=['Vision','Sortiment Strategi','Follow Up','Price Meeting'];
 const COLORS=['#e4c7b8','#c7d8b5','#b9d3df','#d4c1dc','#eed7a4','#c5caca'];
 export function createCollectionPlan({supabase}){
  const minimized=new Set();
+ const knownCollections=new Set();
  let host,rows=[],cards=[],archived=false,loading=false,error='',sequence=0;
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  function button(text,fn,cls='secondary-button'){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b;}
- async function load(){const token=++sequence;loading=true;error='';draw();try{const [a,b]=await Promise.all([supabase.from('planning_collection_calendar').select('*').order('created_at').order('year').order('season').order('id'),supabase.from('planning_collection_meetings').select('*').order('stage')]);if(a.error||b.error)throw a.error||b.error;if(token!==sequence)return;rows=a.data||[];cards=b.data||[];}catch(e){if(token!==sequence)return;error=e.message;}if(token!==sequence)return;loading=false;draw();}
+ async function load(){const token=++sequence;loading=true;error='';draw();try{const [a,b]=await Promise.all([supabase.from('planning_collection_calendar').select('*').order('created_at').order('year').order('season').order('id'),supabase.from('planning_collection_meetings').select('*').order('stage')]);if(a.error||b.error)throw a.error||b.error;if(token!==sequence)return;rows=a.data||[];cards=b.data||[];for(const row of rows){if(!knownCollections.has(row.id)){minimized.add(row.id);knownCollections.add(row.id);}}}catch(e){if(token!==sequence)return;error=e.message;}if(token!==sequence)return;loading=false;draw();}
  function modal(title){const previous=document.activeElement;const d=el('dialog',undefined,'cp-modal'),f=el('form');f.append(el('h2',title));const msg=el('p');msg.setAttribute('role','alert');const actions=el('div',undefined,'cp-actions');let busy=false;const close=()=>{if(busy)return;d.close();d.remove();previous?.focus();};actions.append(button('Stäng',close));d.oncancel=e=>{e.preventDefault();close();};d.append(f);document.body.append(d);d.showModal();
  const run=async fn=>{if(busy)return;busy=true;msg.textContent='';Array.from(f.elements).forEach(n=>n.disabled=true);try{await fn();busy=false;close();await load();}catch(e){msg.textContent=e.code==='23505'?'Denna Collection finns redan.':e.message;busy=false;Array.from(f.elements).forEach(n=>n.disabled=false);}};
  return {f,actions,run,close,finish(fn){f.append(msg,actions);if(fn){const save=el('button','Spara','primary-button');save.type='submit';actions.append(save);f.onsubmit=e=>{e.preventDefault();void run(fn);};}else f.onsubmit=e=>e.preventDefault();}};
@@ -37,5 +38,6 @@ export function createCollectionPlan({supabase}){
  for(let month=1;month<=12;month++){const td=el('td');own.filter(c=>c.meeting_date&&Number(c.meeting_date.slice(5,7))===month).sort((a,b)=>a.meeting_date.localeCompare(b.meeting_date)||a.stage-b.stage).forEach(c=>td.append(cardNode(row,c)));tr.append(td);}body.append(tr);}
  table.append(body);host.append(table);
  }
+ window.addEventListener('planning-session-start',()=>{rows.forEach(row=>minimized.add(row.id));draw();});
  return {createView(){host=el('section',undefined,'view-card');void load();return host;}};
 }

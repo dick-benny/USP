@@ -1,6 +1,6 @@
 import { createReports } from './app_reports.js?v=366';
 import { createSchedule } from './app_schedule.js?v=370';
-import { createCollectionPlan } from './app_collection_plan.js?v=388';
+import { createCollectionPlan } from './app_collection_plan.js?v=390';
 import { launchShopifySummary } from './app_launch_status.js?v=344';
 import { createLaunchTodos } from './app_launch_todos.js?v=343';
 import { createListsController, LIST_TYPES, editorOptions } from './app_lists.js?v=346';
@@ -109,6 +109,12 @@ export async function runPlanningApp() {
   const smallSampleErdColumns=preLaunchConfig.columns.filter(c=>['latest_erd_small_sample','latest_erd_small_sample_slut_datum'].includes(c.field));
   preLaunchConfig.columns=preLaunchConfig.columns.filter(c=>!smallSampleErdColumns.includes(c));
   preLaunchConfig.columns.splice(preLaunchConfig.columns.findIndex(c=>c.field==='po_sample_falkoping'),0,...smallSampleErdColumns);
+  const priceColumns=preLaunchConfig.columns.filter(c=>['price_meeting','price_meeting_slut_datum'].includes(c.field));
+  const notesColumn=preLaunchConfig.columns.find(c=>c.field==='pre_lansering_anteckningar');
+  preLaunchConfig.columns=preLaunchConfig.columns.filter(c=>!priceColumns.includes(c)&&c!==notesColumn);
+  preLaunchConfig.columns.splice(preLaunchConfig.columns.findIndex(c=>c.field==='pre_lansering_namn')+1,0,...priceColumns);
+  preLaunchConfig.columns.splice(preLaunchConfig.columns.findIndex(c=>c.field==='q_test')+1,0,notesColumn);
+  APP_CONFIG.tables['LANSERINGSPLAN'].columns.find(c=>c.field==='fullsize').hiddenInTable=true;
   APP_CONFIG.tables['PRE LANSERING'] = preLaunchConfig;
   let tableEntries = Object.entries(APP_CONFIG.tables).filter(([tableName]) => (
     tableName !== 'PRE DEV' || canViewPreDesign()
