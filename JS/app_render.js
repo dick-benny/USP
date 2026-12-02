@@ -22,6 +22,7 @@ export function createRenderController(deps) {
     getFilteredRows,
     getVisibleColumns,
     createTopActions,
+    createLaunchDates,
     createFilterBar,
     createCustomView,
     enhanceSortableHeaders,
@@ -321,8 +322,13 @@ export function createRenderController(deps) {
     subtitle.className = 'view-card__subtitle';
     subtitle.textContent = getCurrentWeekSubtitle();
 
+    if(tableName==='LANSERINGSPLAN')titleBlock.classList.add('launch-title-block');
     titleBlock.appendChild(title);
-    titleBlock.appendChild(subtitle);
+    if(tableName==='LANSERINGSPLAN' && typeof createLaunchDates==='function') {
+      const dates=createLaunchDates(state.filtersByTable?.[tableName]?.collection);
+      if(dates)titleBlock.appendChild(dates);
+    }
+    if(tableName!=='LANSERINGSPLAN')titleBlock.appendChild(subtitle);
     header.appendChild(titleBlock);
 
     const body = document.createElement('div');
@@ -353,7 +359,7 @@ export function createRenderController(deps) {
     subtitle.textContent = getCurrentWeekSubtitle();
 
     titleBlock.appendChild(title);
-    titleBlock.appendChild(subtitle);
+    if(tableName!=='LANSERINGSPLAN')titleBlock.appendChild(subtitle);
     header.appendChild(titleBlock);
 
     const body = document.createElement('div');
@@ -386,8 +392,13 @@ export function createRenderController(deps) {
     subtitle.className = 'view-card__subtitle';
     subtitle.textContent = getCurrentWeekSubtitle();
 
+    if(tableName==='LANSERINGSPLAN')titleBlock.classList.add('launch-title-block');
     titleBlock.appendChild(title);
-    titleBlock.appendChild(subtitle);
+    if(tableName==='LANSERINGSPLAN' && typeof createLaunchDates==='function') {
+      const dates=createLaunchDates(state.filtersByTable?.[tableName]?.collection);
+      if(dates)titleBlock.appendChild(dates);
+    }
+    if(tableName!=='LANSERINGSPLAN')titleBlock.appendChild(subtitle);
     header.appendChild(titleBlock);
     header.appendChild(createTopActions(tableName, tableConfig));
 

@@ -1,6 +1,7 @@
+import { createLaunchDates } from './app_launch_dates.js?v=396';
 import { createReports } from './app_reports.js?v=366';
 import { createSchedule } from './app_schedule.js?v=370';
-import { createCollectionPlan } from './app_collection_plan.js?v=390';
+import { createCollectionPlan } from './app_collection_plan.js?v=392';
 import { launchShopifySummary } from './app_launch_status.js?v=344';
 import { createLaunchTodos } from './app_launch_todos.js?v=343';
 import { createListsController, LIST_TYPES, editorOptions } from './app_lists.js?v=346';
@@ -20,7 +21,7 @@ import { createTodoController } from './app_todo.js?v=347';
 import { createRowTodoController } from './app_row_todo.js?v=254';
 import { createNotesController } from './app_notes.js?v=254';
 import { createSettingsController } from './app_settings.js?v=335';
-import { createRenderController } from './app_render.js?v=379';
+import { createRenderController } from './app_render.js?v=396';
 import { createDataController } from './app_data.js?v=333';
 import { createActionController } from './app_actions.js?v=254';
 import { createFilterController } from './app_filters.js?v=254';
@@ -8929,6 +8930,7 @@ function createDetailPanel(tableName, tableConfig, row, options = {}) {
   const reportsController = createReports({ supabase, isAdmin });
   const scheduleController = createSchedule({ supabase });
   const renderController = createRenderController({
+    createLaunchDates: collection => createLaunchDates({supabase,collection}),
     app,
     settingsButton,
     state,

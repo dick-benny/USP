@@ -37,3 +37,10 @@
 .cp-table tbody tr.cp-row-minimized{height:48px}
 .cp-table .cp-row-minimized th,.cp-table .cp-row-minimized td{vertical-align:middle}
 .cp-minimized-label{font-size:12px;color:var(--muted)}
+
+/* v391: clickable Collection title and launch dates. */
+.cp-name-toggle{display:inline;border-radius:0;box-shadow:none;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer;padding:3px 0!important}
+.cp-name-toggle:hover{text-decoration:underline}
+.cp-name-toggle:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.cp-launch-button{font:inherit;font-size:12px;padding:4px 8px;margin:6px 0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);cursor:pointer}
+.cp-launch-table{width:100%;border-collapse:collapse}.cp-launch-table th,.cp-launch-table td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
