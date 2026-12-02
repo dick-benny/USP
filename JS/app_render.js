@@ -408,7 +408,7 @@ export function createRenderController(deps) {
     const table = document.createElement('table');
     table.className = 'data-table';
     if(tableName==='PRE DEV')table.classList.add('data-table--prevision');
-    if (tableName === 'UTVECKLING' || tableName === 'PRE LANSERING') table.classList.add('data-table--design-fit');
+    if (tableName === 'FOLLOW UP 2' || tableName === 'UTVECKLING' || tableName === 'PRE LANSERING') table.classList.add('data-table--design-fit');
     if (tableName === 'LANSERINGSPLAN') {
       table.classList.add('data-table--launch-fit');
       tableWrap.classList.add('table-wrap--launch-fit');
@@ -425,7 +425,7 @@ export function createRenderController(deps) {
       const th = document.createElement('th');
       if (column.width) th.style.width = column.width;
       if(tableName==='PRE DEV' && column.field==='__actions__'){th.style.width='44px';th.classList.add('design-actions');th.title='Åtgärder';th.setAttribute('aria-label','Åtgärder');}
-      if (tableName === 'UTVECKLING' || tableName === 'PRE LANSERING') {
+      if (tableName === 'FOLLOW UP 2' || tableName === 'UTVECKLING' || tableName === 'PRE LANSERING') {
         const widths = { collection: 160, produktide: 160, pre_lansering_namn: 200, pre_lansering_anteckningar: 170, syfte: 120, __actions__: 44 };
         th.style.width = column.field === 'beskrivning' ? '170px' : `${widths[column.field] || 100}px`;
         if (column.field === '__actions__') {
@@ -447,7 +447,7 @@ export function createRenderController(deps) {
       label.className = 'column-header__label';
       label.textContent = column.name;
       if(['latest_erd_sample','latest_erd_fotoprov','latest_erd_small_sample'].includes(column.field))label.style.whiteSpace='pre-line';
-      if (['UTVECKLING','PRE LANSERING','PRE DEV'].includes(tableName) && column.field === '__actions__') label.textContent = '⋯';
+      if (['FOLLOW UP 2','UTVECKLING','PRE LANSERING','PRE DEV'].includes(tableName) && column.field === '__actions__') label.textContent = '⋯';
       headerInner.appendChild(label);
 
       if (!isOpenColumn(column) && !isNotesColumn(column) && !isTodoColumn(column)) {
@@ -495,7 +495,7 @@ export function createRenderController(deps) {
       visibleColumns.forEach((column) => {
         const td = document.createElement('td');
 
-        if (['UTVECKLING','PRE LANSERING','PRE DEV'].includes(tableName) && column.field === '__actions__') td.classList.add('design-actions');
+        if (['FOLLOW UP 2','UTVECKLING','PRE LANSERING','PRE DEV'].includes(tableName) && column.field === '__actions__') td.classList.add('design-actions');
 
         if (getAlignment(column) === 'center') td.classList.add('is-center');
 
@@ -530,7 +530,7 @@ export function createRenderController(deps) {
           return;
         }
 
-        if ((tableName === 'LANSERINGSPLAN' && column.field === 'kommentar') || (tableName === 'UTVECKLING' && column.field === 'beskrivning') || (tableName === 'PRE LANSERING' && column.field === 'pre_lansering_anteckningar')) {
+        if ((tableName === 'LANSERINGSPLAN' && column.field === 'kommentar') || (['UTVECKLING','FOLLOW UP 2'].includes(tableName) && column.field === 'beskrivning') || (tableName === 'PRE LANSERING' && column.field === 'pre_lansering_anteckningar')) {
           const preview = document.createElement('span');
           preview.className = 'cell-text launch-comment-preview';
           preview.textContent = String(row[column.field] ?? '') || '—';

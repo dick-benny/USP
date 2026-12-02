@@ -40,7 +40,7 @@ window.PlanningSpec = (function () {
     rowTodoConfig: {
     },
     tables: {
-      "COLLECTION PLAN": { id: "collection_plan", title: "Collection Plan", customView: true, columns: [] },
+      "COLLECTION PLAN": { id: "collection_plan", title: "Collection Calendar", customView: true, columns: [] },
       "PRE DEV": { id: "pre_dev", dbTable: "pre_dev", title: "PRE Design", columns: [
         { name: "Utv idé", field: "utv_ide", type: "text", key: true, width: PRIMARY_TITLE_WIDTH, mods: { align: "left", displayMode: "text", readonly: false } },
         { name: "Supplier", field: "kategori", type: "dropdown_pre_dev_kategori", width: "16ch", mods: { align: "left", displayMode: "select", readonly: false } },

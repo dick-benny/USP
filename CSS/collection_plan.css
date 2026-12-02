@@ -44,3 +44,7 @@
 .cp-name-toggle:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .cp-launch-button{font:inherit;font-size:12px;padding:4px 8px;margin:6px 0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);cursor:pointer}
 .cp-launch-table{width:100%;border-collapse:collapse}.cp-launch-table th,.cp-launch-table td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+
+/* v399: two full lines, without breaking words inside meeting names. */
+.cp-card{container-type:inline-size}
+.cp-card-edit strong{font-size:11px;font-size:min(11px,10cqw);line-height:1.35;white-space:pre;overflow-wrap:normal;word-break:normal}

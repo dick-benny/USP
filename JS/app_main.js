@@ -1,7 +1,7 @@
 import { createLaunchDates } from './app_launch_dates.js?v=396';
 import { createReports } from './app_reports.js?v=366';
 import { createSchedule } from './app_schedule.js?v=370';
-import { createCollectionPlan } from './app_collection_plan.js?v=392';
+import { createCollectionPlan } from './app_collection_plan.js?v=401';
 import { launchShopifySummary } from './app_launch_status.js?v=344';
 import { createLaunchTodos } from './app_launch_todos.js?v=343';
 import { createListsController, LIST_TYPES, editorOptions } from './app_lists.js?v=346';
@@ -21,7 +21,7 @@ import { createTodoController } from './app_todo.js?v=347';
 import { createRowTodoController } from './app_row_todo.js?v=254';
 import { createNotesController } from './app_notes.js?v=254';
 import { createSettingsController } from './app_settings.js?v=335';
-import { createRenderController } from './app_render.js?v=396';
+import { createRenderController } from './app_render.js?v=401';
 import { createDataController } from './app_data.js?v=333';
 import { createActionController } from './app_actions.js?v=254';
 import { createFilterController } from './app_filters.js?v=254';
@@ -91,17 +91,17 @@ export async function runPlanningApp() {
   }
 
   // Pre Lansering is a linked view of the original row: statuses keep one source of truth.
-  APP_CONFIG.tables.UTVECKLING.title = 'Pre Follow Up';
-  APP_CONFIG.tables['PRE DEV'].title = 'Pre Vision';
+  APP_CONFIG.tables.UTVECKLING.title = 'Collection Follow Up 1';
+  APP_CONFIG.tables['PRE DEV'].title = 'Design';
   const preLaunchFields = ['po_sample_falkoping','po_sample_falkoping_slut_datum','prissattning','prissattning_slut_datum','q_test'];
   const designColumns = APP_CONFIG.tables.UTVECKLING.columns;
-  const preLaunchConfig = { id:'pre_lansering', dbTable:'utveckling', title:'Pre Lansering', linkedDesignView:true, columns:[
+  const preLaunchConfig = { id:'pre_lansering', dbTable:'utveckling', title:'Price Meeting', linkedDesignView:true, columns:[
     {name:'Price Meeting',field:'price_meeting',type:'status',width:'13ch',renderFromField:'price_meeting_slut_datum',dateDisplayMode:'week',statusLabel:' ',hideStatusLabel:true,mods:{align:'center',readonly:false},default:'gray'},
     {name:'Price Meeting datum',field:'price_meeting_slut_datum',type:'date',hiddenInTable:true,mods:{align:'center',readonly:false},default:''},
     {...designColumns.find(c=>c.field==='collection')},
     {name:'Namn',field:'pre_lansering_namn',type:'text',key:true,width:'26ch',mods:{align:'left',displayMode:'text',readonly:false}},
     {name:'Anteckningar',field:'pre_lansering_anteckningar',type:'text',width:'24ch',mods:{align:'left',displayMode:'textarea',readonly:false}},
-    {name:'Ursprung – Pre Follow Up',field:'produktide',type:'text',hiddenInTable:true,width:'24ch',mods:{align:'left',displayMode:'text',readonly:true}},
+    {name:'Ursprung – Collection Follow Up 1',field:'produktide',type:'text',hiddenInTable:true,width:'24ch',mods:{align:'left',displayMode:'text',readonly:true}},
     {name:'LATEST ERD\nSmall Sample',field:'latest_erd_small_sample',type:'status',width:'13ch',renderFromField:'latest_erd_small_sample_slut_datum',dateDisplayMode:'week',statusLabel:' ',hideStatusLabel:true,mods:{align:'center',readonly:false},default:'gray'},
     {name:'Latest ERD small Sample datum',field:'latest_erd_small_sample_slut_datum',type:'date',hiddenInTable:true,mods:{readonly:false},default:''},
     ...designColumns.filter(c=>preLaunchFields.includes(c.field)).map(c=>({...c})),
@@ -117,11 +117,14 @@ export async function runPlanningApp() {
   preLaunchConfig.columns.splice(preLaunchConfig.columns.findIndex(c=>c.field==='q_test')+1,0,notesColumn);
   APP_CONFIG.tables['LANSERINGSPLAN'].columns.find(c=>c.field==='fullsize').hiddenInTable=true;
   APP_CONFIG.tables['PRE LANSERING'] = preLaunchConfig;
+  APP_CONFIG.tables['FOLLOW UP 2']={...APP_CONFIG.tables.UTVECKLING,id:'collection_follow_up_2',dbTable:'collection_follow_up_2',title:'Collection Follow Up 2',columns:designColumns.filter(c=>!preLaunchFields.includes(c.field)).map(c=>({...c,mods:{...c.mods}}))};
   let tableEntries = Object.entries(APP_CONFIG.tables).filter(([tableName]) => (
     tableName !== 'PRE DEV' || canViewPreDesign()
   ));
   const preLaunchEntry = tableEntries.splice(tableEntries.findIndex(([name])=>name==='PRE LANSERING'),1)[0];
   tableEntries.splice(tableEntries.findIndex(([name])=>name==='UTVECKLING')+1,0,preLaunchEntry);
+  const followUp2Entry=tableEntries.splice(tableEntries.findIndex(([name])=>name==='FOLLOW UP 2'),1)[0];
+  tableEntries.splice(tableEntries.findIndex(([name])=>name==='UTVECKLING')+1,0,followUp2Entry);
   const marketingPlanIndex = tableEntries.findIndex(([tableName]) => tableName === 'MARKNADSPLAN');
   const marketingPlanEntry = marketingPlanIndex >= 0 ? tableEntries.splice(marketingPlanIndex, 1)[0] : null;
 
@@ -506,7 +509,7 @@ export async function runPlanningApp() {
   }
 
   function hasRowTodo(tableName) {
-    const hiddenRowTodoTables = ['PRE DEV', 'UTVECKLING', 'SÄLJINTRO'];
+    const hiddenRowTodoTables = ['FOLLOW UP 2', 'PRE DEV', 'UTVECKLING', 'SÄLJINTRO'];
     if (hiddenRowTodoTables.includes(tableName)) return false;
     return !!APP_CONFIG.rowTodoConfig?.[tableName];
   }
@@ -530,8 +533,8 @@ export async function runPlanningApp() {
   function getVisibleColumns(tableConfig) {
     const hiddenRowTodoTables = ['PRE DEV', 'UTVECKLING', 'LANSERINGSPLAN', 'SÄLJINTRO', 'DIG PROD'];
     const tableName = state.activeTableName;
-    const inlineOnlyTables = ['PRE LANSERING', 'RUTINER', 'SÄLJINTRO', 'UTVECKLING', 'LANSERINGSPLAN', 'PRE DEV', 'DIG PROD', 'CDMP', 'INKÖP', 'MARKNAD', 'SÄLJ'];
-    const inlineActionTables = ['PRE LANSERING', 'RUTINER', 'TODO', 'PRE DEV', 'UTVECKLING', 'LANSERINGSPLAN', 'SÄLJINTRO', 'CDMP', 'INKÖP', 'MARKNAD', 'SÄLJ'];
+    const inlineOnlyTables = ['FOLLOW UP 2', 'PRE LANSERING', 'RUTINER', 'SÄLJINTRO', 'UTVECKLING', 'LANSERINGSPLAN', 'PRE DEV', 'DIG PROD', 'CDMP', 'INKÖP', 'MARKNAD', 'SÄLJ'];
+    const inlineActionTables = ['FOLLOW UP 2', 'PRE LANSERING', 'RUTINER', 'TODO', 'PRE DEV', 'UTVECKLING', 'LANSERINGSPLAN', 'SÄLJINTRO', 'CDMP', 'INKÖP', 'MARKNAD', 'SÄLJ'];
     const utilityColumns = inlineOnlyTables.includes(tableName)
       ? []
       : [UI_OPEN_COLUMN, ...(tableName === TODO_TABLE ? [] : [UI_NOTES_COLUMN])];
@@ -539,7 +542,7 @@ export async function runPlanningApp() {
       ...tableConfig.columns.filter((column) => column.field !== 'id' && !column.hiddenInTable && !(tableName==='UTVECKLING' && preLaunchFields.includes(column.field)) && column.field !== UI_TODO_COLUMN.field && column.type !== UI_TODO_COLUMN.type && isColumnVisibleForActiveDigProdCategory(column)),
       ...utilityColumns,
     ];
-    if(tableName==='UTVECKLING') columns.push({name:'Pre Lansering',field:'__prelaunch_copy_status',type:'ui_prelaunch_copy_status',width:'20ch',mods:{readonly:true}});
+    if(tableName==='UTVECKLING') columns.push({name:'Price Meeting',field:'__prelaunch_copy_status',type:'ui_prelaunch_copy_status',width:'20ch',mods:{readonly:true}});
     if (inlineActionTables.includes(tableName)) {
       columns.push(getInlineActionsColumn());
     }
@@ -1587,7 +1590,7 @@ export async function runPlanningApp() {
   const LOCAL_TODO_TABLES = new Set(['PRE DEV', 'UTVECKLING', 'LANSERINGSPLAN']);
 
   function getLocalTodoViewLabel(tableName) {
-    if (tableName === 'PRE DEV') return 'Pre Vision';
+    if (tableName === 'PRE DEV') return 'Design';
     if (tableName === 'UTVECKLING') return 'Design';
     if (tableName === 'LANSERINGSPLAN') return 'Lanseringsplan';
     return tableName;
@@ -2605,7 +2608,7 @@ export async function runPlanningApp() {
       button.type = 'button';
       button.className = 'table-nav__link';
       const navLabel = getTableDisplayName(tableName, tableConfig);
-      const splitLabels = { 'UTVECKLING': 'Pre\nFollow Up', 'PRE LANSERING': 'Pre\nLansering', 'COLLECTION PLAN': 'Collection\nPlan', 'PRE DEV': 'Pre\nVision', 'LANSERINGSPLAN': 'Lanserings-\nplan', 'MARKNADSPLAN': 'Marknads-\nplan' };
+      const splitLabels = { 'FOLLOW UP 2':'Collection\nFollow Up 2', 'UTVECKLING': 'Collection\nFollow Up 1', 'PRE LANSERING': 'Price\nMeeting', 'COLLECTION PLAN': 'Collection\nCalendar', 'PRE DEV': 'Design', 'LANSERINGSPLAN': 'Lanserings-\nplan', 'MARKNADSPLAN': 'Marknads-\nplan' };
       button.textContent = splitLabels[tableName] || (/marknads.?plan/i.test(navLabel) ? 'Marknads-\nplan' : navLabel);
       button.setAttribute('aria-label', navLabel);
 
@@ -4357,7 +4360,7 @@ export async function runPlanningApp() {
   function createTopActions(tableName, tableConfig) {
     const wrap = document.createElement('div');
     wrap.className = 'view-actions';
-    if(tableName==='PRE LANSERING'){const hint=document.createElement('span');hint.className='side-panel__text';hint.textContent='Lägg till via Kopiera till Pre Lansering i Pre Follow Up.';wrap.append(hint);return wrap;}
+    if(tableName==='PRE LANSERING'){const hint=document.createElement('span');hint.className='side-panel__text';hint.textContent='Lägg till via Kopiera till Price Meeting i Collection Follow Up 1.';wrap.append(hint);return wrap;}
 
     const designCategorySelect = null;
     const saljintroCategorySelect = tableName === 'SÄLJINTRO'
@@ -5676,9 +5679,9 @@ export async function runPlanningApp() {
 
   function openPreLaunchName(row, copyOnly = false) {
     if(!row?.id)return;
-    if(copyOnly && row.visa_pre_lansering===true){alert('Produkten finns redan i Pre Lansering.');return;}
+    if(copyOnly && row.visa_pre_lansering===true){alert('Produkten finns redan i Price Meeting.');return;}
     const dialog=document.createElement('dialog');dialog.className='reports-modal';
-    const form=document.createElement('form');const heading=document.createElement('h2');heading.textContent=row.visa_pre_lansering?'Namn i Pre Lansering':'Kopiera till Pre Lansering';
+    const form=document.createElement('form');const heading=document.createElement('h2');heading.textContent=row.visa_pre_lansering?'Namn i Price Meeting':'Kopiera till Price Meeting';
     const label=document.createElement('label');label.className='detail-field';label.textContent='Produktnamn';
     const input=document.createElement('input');input.className='detail-field__control';input.required=true;input.maxLength=300;input.value=row.pre_lansering_namn||row.produktide||'';label.append(input);
     const note=document.createElement('p');note.textContent='Ursprung: '+(row.produktide||'—')+'. Kopplingen behålls om namnet ändras.';
@@ -5686,7 +5689,7 @@ export async function runPlanningApp() {
     const actions=document.createElement('div');actions.className='reports-actions';const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary-button';cancel.textContent='Avbryt';const save=document.createElement('button');save.type='submit';save.className='primary-button';save.textContent='Spara';actions.append(cancel,save);
     let busy=false;const close=()=>{if(!busy){dialog.close();dialog.remove();}};cancel.onclick=close;dialog.oncancel=e=>{e.preventDefault();close();};
     form.onsubmit=async e=>{e.preventDefault();if(busy)return;const name=input.value.trim();if(!name){error.textContent='Ange ett produktnamn.';input.focus();return;}busy=true;save.disabled=cancel.disabled=true;input.readOnly=true;error.textContent='';
-      try{let query=supabase.from('utveckling').update({pre_lansering_namn:name,visa_pre_lansering:true}).eq('id',row.id);if(copyOnly)query=query.eq('visa_pre_lansering',false);const result=await query.select('id');if(result.error)throw result.error;if(!result.data?.length){if(copyOnly){const check=await supabase.from('utveckling').select('visa_pre_lansering,pre_lansering_namn').eq('id',row.id).single();if(!check.error && check.data?.visa_pre_lansering){Object.assign(row,check.data);render();throw Error('Produkten finns redan i Pre Lansering. Inget namn ändrades.');}}throw Error('Inget sparades. Kontrollera behörigheten.');}row.pre_lansering_namn=name;row.visa_pre_lansering=true;busy=false;close();render();}
+      try{let query=supabase.from('utveckling').update({pre_lansering_namn:name,visa_pre_lansering:true}).eq('id',row.id);if(copyOnly)query=query.eq('visa_pre_lansering',false);const result=await query.select('id');if(result.error)throw result.error;if(!result.data?.length){if(copyOnly){const check=await supabase.from('utveckling').select('visa_pre_lansering,pre_lansering_namn').eq('id',row.id).single();if(!check.error && check.data?.visa_pre_lansering){Object.assign(row,check.data);render();throw Error('Produkten finns redan i Price Meeting. Inget namn ändrades.');}}throw Error('Inget sparades. Kontrollera behörigheten.');}row.pre_lansering_namn=name;row.visa_pre_lansering=true;busy=false;close();render();}
       catch(e){error.textContent='Kunde inte spara: '+e.message;}
       finally{busy=false;save.disabled=cancel.disabled=false;input.readOnly=false;}
     };
@@ -5878,6 +5881,9 @@ export async function runPlanningApp() {
     wrap.className = 'row-actions row-actions--inline';
 
     if (!row?.id || isVirtualModalTodoRow(row)) return wrap;
+    if(tableName==='FOLLOW UP 2'){
+      const b=document.createElement('button');b.type='button';b.className='row-actions__button';b.textContent='⋯';b.setAttribute('aria-label','Åtgärder');b.onclick=e=>{e.stopPropagation();openFloatingActionMenu(b,[{label:'Ta bort',danger:true,action:()=>runRowAction(tableName,tableConfig,row,'delete')}]);};wrap.append(b);return wrap;
+    }
     if(tableName==='PRE LANSERING'){
       const b=document.createElement('button');b.type='button';b.className='row-actions__button';b.textContent='⋯';b.setAttribute('aria-label','Åtgärder');
       b.onclick=e=>{e.stopPropagation();openFloatingActionMenu(b,[
@@ -5905,7 +5911,7 @@ export async function runPlanningApp() {
       const button=document.createElement('button');button.type='button';button.className='row-actions__button row-actions__menu-trigger';button.textContent='⋯';button.setAttribute('aria-label','Åtgärder');
       button.onclick=event=>{event.preventDefault();event.stopPropagation();openFloatingActionMenu(button,[
         {label:'Arkiv',action:()=>runRowAction(tableName,tableConfig,row,'archive')},
-        {label:'Till Pre Follow Up',title:'Skapa rad i Pre Follow Up och lägg denna rad i Arkiv',action:()=>runRowAction(tableName,tableConfig,row,'promote_pre_dev')},
+        {label:'Till Collection Follow Up 1',title:'Skapa rad i Collection Follow Up 1 och lägg denna rad i Arkiv',action:()=>runRowAction(tableName,tableConfig,row,'promote_pre_dev')},
         {label:'Ta bort',danger:true,action:()=>runRowAction(tableName,tableConfig,row,'delete')}
       ]);};wrap.append(button);return wrap;
     }
@@ -5969,8 +5975,8 @@ export async function runPlanningApp() {
             action: async () => runRowAction(tableName, tableConfig, row, 'delete'),
           },
           {
-            label: row.visa_pre_lansering ? 'Redan kopierad till Pre Lansering' : 'Kopiera till Pre Lansering',
-            title: 'Välj produktnamn för Pre Lansering',
+            label: row.visa_pre_lansering ? 'Redan kopierad till Price Meeting' : 'Kopiera till Price Meeting',
+            title: 'Välj produktnamn för Price Meeting',
             disabled: row.visa_pre_lansering===true,
             action: async () => openPreLaunchName(row,true),
           },
