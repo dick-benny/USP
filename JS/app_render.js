@@ -1,4 +1,17 @@
+function fitTableHeadingLabels(table){
+  if(!table.isConnected)return;
+  table.querySelectorAll('.column-header__label').forEach(label=>{
+    label.style.fontSize='';
+    const initial=parseFloat(getComputedStyle(label).fontSize)||12;
+    for(let size=initial;size>=6;size-=0.5){
+      label.style.fontSize=size+'px';
+      const line=parseFloat(getComputedStyle(label).lineHeight)||size*1.2;
+      if(label.getBoundingClientRect().height<=line*2+1&&label.scrollWidth<=label.clientWidth+1)break;
+    }
+  });
+}
 export function createRenderController(deps) {
+  let headingObserver=null;
   const {
     app,
     settingsButton,
@@ -23,6 +36,7 @@ export function createRenderController(deps) {
     getVisibleColumns,
     createTopActions,
     createLaunchDates,
+    createMeetingDate,
     createFilterBar,
     createCustomView,
     enhanceSortableHeaders,
@@ -322,13 +336,15 @@ export function createRenderController(deps) {
     subtitle.className = 'view-card__subtitle';
     subtitle.textContent = getCurrentWeekSubtitle();
 
-    if(tableName==='LANSERINGSPLAN')titleBlock.classList.add('launch-title-block');
+    const meetingHeading=['Collection Vision','Collection Follow Up 1','Collection Follow Up 2','Collection Price'].includes(tableConfig.title);
+    if(tableName==='LANSERINGSPLAN'||meetingHeading)titleBlock.classList.add('launch-title-block');
     titleBlock.appendChild(title);
+    if(meetingHeading && typeof createMeetingDate==='function'){const date=createMeetingDate(tableName,state.filtersByTable?.[tableName]?.collection);if(date)titleBlock.appendChild(date);}
     if(tableName==='LANSERINGSPLAN' && typeof createLaunchDates==='function') {
-      const dates=createLaunchDates(state.filtersByTable?.[tableName]?.collection);
+      const dates=createLaunchDates(state.filtersByTable?.[tableName]?.collection,state.filtersByTable?.[tableName]?.product_drop);
       if(dates)titleBlock.appendChild(dates);
     }
-    if(tableName!=='LANSERINGSPLAN')titleBlock.appendChild(subtitle);
+    if(tableName!=='LANSERINGSPLAN'&&!meetingHeading)titleBlock.appendChild(subtitle);
     header.appendChild(titleBlock);
 
     const body = document.createElement('div');
@@ -392,13 +408,15 @@ export function createRenderController(deps) {
     subtitle.className = 'view-card__subtitle';
     subtitle.textContent = getCurrentWeekSubtitle();
 
-    if(tableName==='LANSERINGSPLAN')titleBlock.classList.add('launch-title-block');
+    const meetingHeading=['Collection Vision','Collection Follow Up 1','Collection Follow Up 2','Collection Price'].includes(tableConfig.title);
+    if(tableName==='LANSERINGSPLAN'||meetingHeading)titleBlock.classList.add('launch-title-block');
     titleBlock.appendChild(title);
+    if(meetingHeading && typeof createMeetingDate==='function'){const date=createMeetingDate(tableName,state.filtersByTable?.[tableName]?.collection);if(date)titleBlock.appendChild(date);}
     if(tableName==='LANSERINGSPLAN' && typeof createLaunchDates==='function') {
-      const dates=createLaunchDates(state.filtersByTable?.[tableName]?.collection);
+      const dates=createLaunchDates(state.filtersByTable?.[tableName]?.collection,state.filtersByTable?.[tableName]?.product_drop);
       if(dates)titleBlock.appendChild(dates);
     }
-    if(tableName!=='LANSERINGSPLAN')titleBlock.appendChild(subtitle);
+    if(tableName!=='LANSERINGSPLAN'&&!meetingHeading)titleBlock.appendChild(subtitle);
     header.appendChild(titleBlock);
     header.appendChild(createTopActions(tableName, tableConfig));
 
@@ -407,13 +425,19 @@ export function createRenderController(deps) {
 
     const table = document.createElement('table');
     table.className = 'data-table';
+    const isFollowUp=tableName==='UTVECKLING'||tableName==='FOLLOW UP 2';
+    if(isFollowUp)table.classList.add('data-table--follow-up');
+    const isPreLaunch=tableName==='PRE LANSERING'&&tableConfig.title==='Pre Lansering';
+    if(isPreLaunch)table.classList.add('data-table--pre-launch');
+    const isCollectionPrice=tableName==='PRE LANSERING'&&tableConfig.title==='Collection Price';
+    if(isCollectionPrice)table.classList.add('data-table--collection-price');
     if(tableName==='PRE DEV')table.classList.add('data-table--prevision');
     if (tableName === 'FOLLOW UP 2' || tableName === 'UTVECKLING' || tableName === 'PRE LANSERING') table.classList.add('data-table--design-fit');
     if (tableName === 'LANSERINGSPLAN') {
       table.classList.add('data-table--launch-fit');
       tableWrap.classList.add('table-wrap--launch-fit');
     }
-    const launchWeight = column => column.field === 'collection' ? 12
+    const launchWeight = column => column.field === 'product_drop' ? 0 : column.field === 'collection' ? 0
       : column.field === 'produkt' ? 15 : column.field === 'kommentar' ? 17
       : isOpenColumn(column) || isNotesColumn(column) || isTodoColumn(column) ? 5 : 7;
     const launchTotalWeight = visibleColumns.reduce((total, column) => total + launchWeight(column), 0);
@@ -426,7 +450,7 @@ export function createRenderController(deps) {
       if (column.width) th.style.width = column.width;
       if(tableName==='PRE DEV' && column.field==='__actions__'){th.style.width='44px';th.classList.add('design-actions');th.title='Åtgärder';th.setAttribute('aria-label','Åtgärder');}
       if (tableName === 'FOLLOW UP 2' || tableName === 'UTVECKLING' || tableName === 'PRE LANSERING') {
-        const widths = { collection: 160, produktide: 160, pre_lansering_namn: 200, pre_lansering_anteckningar: 170, syfte: 120, __actions__: 44 };
+        const widths = { product_drop: 85, collection: 130, produktide: 160, pre_lansering_namn: 200, pre_lansering_anteckningar: 170, syfte: 120, __actions__: 44 };
         th.style.width = column.field === 'beskrivning' ? '170px' : `${widths[column.field] || 100}px`;
         if (column.field === '__actions__') {
           th.classList.add('design-actions');
@@ -435,7 +459,24 @@ export function createRenderController(deps) {
         }
       }
       if (tableName === 'LANSERINGSPLAN') {
-        th.style.width = (100 * launchWeight(column) / launchTotalWeight) + '%';
+        th.style.width = `calc((100% - 190px) * ${launchWeight(column) / launchTotalWeight})`;
+      }
+      if(column.field==='collection'||column.field==='product_drop'){
+        th.style.width=column.field==='collection'?'110px':'80px';th.classList.add('compact-collection-drop');
+      }
+      if(tableName!=='LANSERINGSPLAN'&&['utv_ide','produktide','pre_lansering_namn'].includes(column.field))th.style.width='auto';
+      if(isCollectionPrice){
+        const widths={collection:'110px',product_drop:'80px',collection_price_size:'120px',collection_price_text:'110px',q_test:'100px',__actions__:'44px',pre_lansering_namn:'calc((100% - 564px) * 0.4)',collection_price_notes:'calc((100% - 564px) * 0.6)'};
+        if(widths[column.field])th.style.width=widths[column.field];
+      }
+      if(isFollowUp){
+        const widths={collection:'110px',product_drop:'80px',syfte:'140px',latest_erd_sample:'110px',sample_kontor:'110px',__actions__:'44px',produktide:'calc((100% - 594px) * 0.4)',beskrivning:'calc((100% - 594px) * 0.6)'};
+        if(widths[column.field])th.style.width=widths[column.field];
+      }
+      if(isPreLaunch){
+        if(column.type==='status')th.style.width='90px';
+        const widths={collection:'110px',product_drop:'80px',__actions__:'44px',__launch_copy_status:'110px',pre_lansering_namn:'calc((100% - 974px) * 0.45)',pre_lansering_anteckningar:'calc((100% - 974px) * 0.55)'};
+        if(widths[column.field])th.style.width=widths[column.field];
       }
       if (getAlignment(column) === 'center') th.classList.add('is-center');
       if (isStatusColumn(column)) th.classList.add('status-column');
@@ -494,6 +535,7 @@ export function createRenderController(deps) {
 
       visibleColumns.forEach((column) => {
         const td = document.createElement('td');
+        if(column.field==='collection'||column.field==='product_drop')td.classList.add('compact-collection-drop');
 
         if (['FOLLOW UP 2','UTVECKLING','PRE LANSERING','PRE DEV'].includes(tableName) && column.field === '__actions__') td.classList.add('design-actions');
 
@@ -530,7 +572,7 @@ export function createRenderController(deps) {
           return;
         }
 
-        if ((tableName === 'LANSERINGSPLAN' && column.field === 'kommentar') || (['UTVECKLING','FOLLOW UP 2'].includes(tableName) && column.field === 'beskrivning') || (tableName === 'PRE LANSERING' && column.field === 'pre_lansering_anteckningar')) {
+        if ((tableName === 'LANSERINGSPLAN' && column.field === 'kommentar') || (['UTVECKLING','FOLLOW UP 2'].includes(tableName) && column.field === 'beskrivning') || (tableName === 'PRE LANSERING' && ['pre_lansering_anteckningar','collection_price_notes'].includes(column.field))) {
           const preview = document.createElement('span');
           preview.className = 'cell-text launch-comment-preview';
           preview.textContent = String(row[column.field] ?? '') || '—';
@@ -683,6 +725,10 @@ export function createRenderController(deps) {
     table.appendChild(thead);
     table.appendChild(tbody);
     tableWrap.appendChild(table);
+    headingObserver?.disconnect();
+    headingObserver=new ResizeObserver(()=>fitTableHeadingLabels(table));
+    headingObserver.observe(table);
+    requestAnimationFrame(()=>fitTableHeadingLabels(table));
 
     shell.appendChild(header);
     shell.appendChild(createFilterBar(tableName, tableConfig));

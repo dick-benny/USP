@@ -5,3 +5,10 @@
 .planning-lists__row button { padding:8px; cursor:pointer; }
 .planning-lists__row span { font-size:12px; }
 .planning-lists__row :disabled { opacity:.55; cursor:default; }
+
+/* v426: one editor row, overriding the generic modal form grid. */
+.cp-modal .planning-lists__row{display:grid;grid-template-columns:minmax(0,1fr) 80px 88px 112px;align-items:center;gap:8px;margin:8px 0}
+.cp-modal .planning-lists__row input{box-sizing:border-box;width:100%;min-width:0;margin:0}
+.cp-modal .planning-lists__row button{width:100%;min-width:0;white-space:nowrap;margin:0;padding:8px}
+.cp-modal .planning-lists__row.is-inactive input:first-child{color:var(--muted)}
+@media(max-width:540px){.cp-modal .planning-lists__row{grid-template-columns:minmax(0,1fr) 56px 66px 86px;gap:4px}.cp-modal .planning-lists__row button{font-size:12px;padding:8px 3px}}

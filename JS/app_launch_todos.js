@@ -46,12 +46,12 @@ export function createLaunchTodos({ supabase, getCurrentUserInitials, openFloati
     head.append(titles);
     const list = el('tbody'); table.append(head, list);
     function collections() {
-      return [...new Set([...getCollections(), ...rows.map(row => row.collection)].filter(Boolean))];
+      return [...new Set(getCollections().filter(Boolean))];
     }
     function refreshFilter() {
       const selected = filter.value;
       filter.replaceChildren();
-      for (const [value, label] of [['', 'Alla'], ['__none__', 'Utan Collection'], ...collections().map(c => [c, c])]) {
+      for (const [value, label] of [['', 'Alla'], ...collections().map(c => [c, c])]) {
         const option = el('option', label); option.value = value; filter.append(option);
       }
       filter.value = selected;

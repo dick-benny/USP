@@ -3926,3 +3926,37 @@ button[aria-label="Stäng"]:active {
 .launch-channel-date{display:inline-block}
 .launch-channel-date strong{font-weight:700}
 .launch-title-block .view-card__subtitle{flex-basis:100%;margin:0}
+
+.meeting-calendar-link{border:0;border-radius:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.meeting-calendar-link:hover{text-decoration:underline}
+.meeting-calendar-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+/* v417: fixed Collection/Drop values need compact columns. */
+.data-table .compact-collection-drop{padding-left:4px;padding-right:4px}
+.data-table .compact-collection-drop .cell-editor{box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding-left:4px;padding-right:18px}
+.data-table th.compact-collection-drop{letter-spacing:0;white-space:nowrap}
+
+/* v420: balanced Collection Price columns with room for notes. */
+.data-table.data-table--collection-price{min-width:980px}
+.data-table--collection-price td{vertical-align:middle}
+.data-table--collection-price .launch-comment-preview{line-height:1.45}
+
+/* v422: shared balanced layout for Follow Up 1 and 2. */
+.data-table.data-table--follow-up{min-width:980px}
+.data-table--follow-up td{vertical-align:middle}
+.data-table--follow-up .launch-comment-preview{line-height:1.45}
+
+.design-diary-entries{display:grid;gap:12px;margin-top:16px}.design-diary-entry{padding:14px;border:1px solid var(--line);border-radius:10px}.design-diary-meta{font-size:13px;color:var(--muted)}.design-diary-entry p{margin:8px 0 0;line-height:1.5}#designDiary textarea{width:100%;box-sizing:border-box}
+
+/* v428: diary actions at top right. */
+.design-diary-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.design-diary-actions{display:flex;justify-content:flex-end;gap:8px;margin-left:auto;flex-shrink:0}
+.design-diary-actions button{white-space:nowrap}
+
+/* v430: complete headings on at most two lines, fitted to column width. */
+.data-table .column-header{max-width:100%}
+.data-table .column-header__label{display:block;max-width:100%;line-height:1.2;white-space:pre-line;overflow-wrap:normal;word-break:normal;font-size:12px}
+
+/* v431: seven balanced pre-launch stages. */
+.data-table.data-table--pre-launch{min-width:1250px}
+.data-table--pre-launch td{vertical-align:middle}

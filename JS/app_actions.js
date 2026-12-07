@@ -226,6 +226,8 @@ export function createActionController(deps) {
 
     const payload = {
       produktide: trimText(row?.utv_ide),
+      collection: row?.collection || null,
+      product_drop: row?.product_drop || null,
       kategori: category,
       syfte: normalizePreDesignSupplierForDesign(row?.kategori),
       beskrivning: trimText(row?.beskrivning),
@@ -379,7 +381,7 @@ export function createActionController(deps) {
     const category = await selectDesignCategoryForPreDesignPromotion();
     if (!category) return;
 
-    const confirmed = window.confirm(`Lägg raden i Arkiv och skapa en ny rad i Design med kategori ${getDropdownOptionLabel(category)}?`);
+    const confirmed = window.confirm(`Kopiera raden till Collection Follow Up 1 med kategori ${getDropdownOptionLabel(category)}?`);
     if (!confirmed) return;
 
     const key = getCellKey(row, UI_OPEN_COLUMN);
@@ -388,12 +390,9 @@ export function createActionController(deps) {
 
     try {
       const createdDesignRow = await createDesignRowFromPreDesign(row, category);
-      await archivePreDesignRowAfterPromotion(row);
+      // Copy only: keep Design source.
 
-      state.rowsByTable[tableName] =
-        (state.rowsByTable[tableName] || []).filter((item) => item.id !== row.id);
-
-      if (state.detailRowId === row.id) state.detailRowId = null;
+      // The Design row remains visible.
 
       const utvecklingEntry = tableEntries.find(([name]) => name === 'UTVECKLING');
       if (utvecklingEntry) {
@@ -501,6 +500,9 @@ export function createActionController(deps) {
 
     state.rowsByTable[state.activeTableName] =
       (state.rowsByTable[state.activeTableName] || []).filter((item) => item.id !== row.id);
+    if(tableConfig.dbTable==='utveckling'){
+      for(const name of ['UTVECKLING','PRE LANSERING'])state.rowsByTable[name]=(state.rowsByTable[name]||[]).filter(item=>item.id!==row.id);
+    }
 
     if (state.detailRowId === row.id) {
       state.detailRowId = null;

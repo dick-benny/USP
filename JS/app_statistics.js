@@ -950,7 +950,7 @@
     function getFilterOptions() {
       return {
         environment: uniqueValues(allArticleRows, "environment"),
-        collection: uniqueValues(allArticleRows, "collection"),
+        collection: [...(window.PlanningSpec?.APP_CONFIG?.dropdowns?.dropdown_design_collection?.options || [])],
         category: uniqueValues(allArticleRows, "category")
       };
     }

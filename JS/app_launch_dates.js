@@ -9,11 +9,12 @@ export function formatLaunchDate(value) {
   const date=new Date(Number(match[1]),Number(match[2])-1,Number(match[3]),12);
   return date.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});
 }
-export function createLaunchDates({supabase,collection}) {
+export function createLaunchDates({supabase,collection,drop}) {
   if(!collection || /^(all|alla)$/i.test(collection.trim()))return null;
   const box=document.createElement('div');box.className='launch-collection-dates';
   const line=document.createElement('p');box.append(line);
   const identity=collectionIdentity(collection);
+  if(identity && drop!==undefined)identity.drop=/^Drop [12]$/.test(drop)?Number(drop.slice(-1)):null;
   if(!identity){line.textContent='Lansering – Kan inte matcha vald Collection';return box;}
   line.textContent='B2B-datum: Hämtar… · B2C-datum: Hämtar…';
   const show=row=>{line.replaceChildren();['B2B','B2C'].forEach(channel=>{

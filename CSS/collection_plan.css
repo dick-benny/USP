@@ -48,3 +48,21 @@
 /* v399: two full lines, without breaking words inside meeting names. */
 .cp-card{container-type:inline-size}
 .cp-card-edit strong{font-size:11px;font-size:min(11px,10cqw);line-height:1.35;white-space:pre;overflow-wrap:normal;word-break:normal}
+
+/* v406: compact monthly matrix, one planned meeting per month. */
+.cp-table tbody tr:not(.cp-row-minimized){height:150px}
+.cp-table thead th:not(:first-child),.cp-table tbody td{border-left:1px solid var(--line)}
+.cp-table thead th:last-child,.cp-table tbody td:last-child{border-right:1px solid var(--line)}
+.cp-table tbody td:not(:last-child) > .cp-card ~ .cp-card{left:0;z-index:auto}
+
+/* v407: per-meeting attachment. */
+.cp-card .cp-attachment-icon{position:absolute;top:4px;left:3px;width:26px;height:26px;display:grid;place-items:center;padding:3px;border-radius:5px;font-size:9px}
+.cp-attachment-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.cp-attachment-icon.has-file{background:#ffffff80;box-shadow:inset 0 0 0 1px currentColor}
+.cp-file-preview img{display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:12px auto}
+.cp-file-preview iframe{display:block;width:100%;height:65vh;border:0;margin-top:12px}
+
+/* v410: name navigates; date edits. */
+.cp-card-title-link,.cp-card-date-link{display:block;width:100%;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:center}
+.cp-card-title-link:hover strong,.cp-card-date-link:hover span{text-decoration:underline}
+.cp-card-title-link:focus-visible,.cp-card-date-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}

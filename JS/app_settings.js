@@ -834,7 +834,7 @@ export function createSettingsController({
 
     const heading = document.createElement('div');
     if (state.settingsView === 'lists') {
-      heading.innerHTML = '<p class="side-panel__eyebrow">Settings</p><h2 class="side-panel__title">Listor</h2><p>Supplier och Collection</p>';
+      heading.innerHTML = '<p class="side-panel__eyebrow">Settings</p><h2 class="side-panel__title">Listor</h2><p>Supplier, TODO / Kategori och Storlek</p>';
     } else if (state.settingsView === 'document_links') {
       heading.innerHTML = `
         <p class="side-panel__eyebrow">Settings</p>
@@ -905,32 +905,8 @@ export function createSettingsController({
         return card;
       };
 
-      menu.appendChild(createCard({
-        title: 'Säljintro',
-        subtitle: 'Öppna Säljintro',
-        onClick: openSaljintroFromSettings,
-        disabled: false,
-        adminOnly: false,
-      }));
-
-      menu.appendChild(createCard({
-        title: 'DIG PROD',
-        subtitle: 'Öppna DIG PROD / B2B Intro / B2C Intro',
-        onClick: openDigProdFromSettings,
-        disabled: false,
-        adminOnly: false,
-      }));
-
       if (isAdmin()) {
-        menu.appendChild(createCard({
-          title: 'Listor', subtitle: 'Hantera Supplier och Collection', adminOnly: true,
-          onClick: async () => {
-            if (!isAdmin()) return;
-            await listsController.load();
-            state.settingsView = 'lists';
-            render();
-          },
-        }));
+        for(const [kind,title] of [['suppliers','Supplier'],['todo_categories','TODO / Kategori'],['sizes','Storlek']])menu.appendChild(createCard({title,subtitle:'Redigera lista',adminOnly:true,onClick:async()=>{if(!isAdmin())return;await listsController.load();listsController.open(kind);}}));
         menu.appendChild(createCard({
           title: 'Checklistor',
           subtitle: 'Hantera kolumn-checklistor',
