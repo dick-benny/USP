@@ -1,3 +1,3 @@
-import { runPlanningApp } from './app_main.js?v=444';
+import { runPlanningApp } from './app_main.js?v=445';
 
 await runPlanningApp();

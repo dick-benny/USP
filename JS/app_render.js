@@ -466,7 +466,7 @@ export function createRenderController(deps) {
       }
       if(tableName!=='LANSERINGSPLAN'&&['utv_ide','produktide','pre_lansering_namn'].includes(column.field))th.style.width='auto';
       if(isCollectionPrice){
-        const widths={collection:'6%',product_drop:'3.5%',pre_lansering_namn:'10%',collection_price_category:'7%',__strategy_pricing:'7%',collection_price_size:'6.5%',collection_price_sqm:'6%',__production_cost:'6%',collection_price_landed:'6%',collection_price_markup:'6%',collection_price_text:'7%',__start_order:'5%',collection_price_notes:'10%',__actions__:'4%'};
+        const widths={collection:'6%',product_drop:'6%',pre_lansering_namn:'10%',collection_price_category:'7%',__strategy_pricing:'7%',collection_price_size:'6.5%',collection_price_sqm:'6%',__production_cost:'6%',collection_price_landed:'6%',collection_price_markup:'6%',collection_price_text:'7%',__start_order:'5%',collection_price_notes:'7.5%',__actions__:'4%'};
         if(widths[column.field])th.style.width=widths[column.field];
       }
       if(isFollowUp){

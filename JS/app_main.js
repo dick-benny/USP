@@ -1,16 +1,16 @@
-import { createStartOrder } from './app_start_order.js?v=444';
-import { createStrategyPriceLookup } from './app_strategy_price_lookup.js?v=444';
-import { createStrategyPricing } from './app_strategy_pricing.js?v=444';
-import { PRICE_FIELDS, pricePatch, productionCost } from './app_price.js?v=444';
-import { createDesignDiary } from './app_design_diary.js?v=444';
+import { createStartOrder } from './app_start_order.js?v=445';
+import { createStrategyPriceLookup } from './app_strategy_price_lookup.js?v=445';
+import { createStrategyPricing } from './app_strategy_pricing.js?v=445';
+import { PRICE_FIELDS, pricePatch, productionCost } from './app_price.js?v=445';
+import { createDesignDiary } from './app_design_diary.js?v=445';
 import { createMeetingDate } from './app_meeting_date.js?v=413';
 import { createLaunchDates } from './app_launch_dates.js?v=408';
 import { createReports } from './app_reports.js?v=366';
 import { createSchedule } from './app_schedule.js?v=370';
-import { createCollectionPlan } from './app_collection_plan.js?v=444';
+import { createCollectionPlan } from './app_collection_plan.js?v=445';
 import { launchShopifySummary } from './app_launch_status.js?v=344';
-import { createLaunchTodos } from './app_launch_todos.js?v=444';
-import { createListsController, LIST_TYPES, editorOptions } from './app_lists.js?v=444';
+import { createLaunchTodos } from './app_launch_todos.js?v=445';
+import { createListsController, LIST_TYPES, editorOptions } from './app_lists.js?v=445';
 import { supabase } from './supabase.js';
 import { createMeetingsController } from './app_meetings.js?v=332';
 import {
@@ -26,8 +26,8 @@ import {
 import { createTodoController } from './app_todo.js?v=347';
 import { createRowTodoController } from './app_row_todo.js?v=254';
 import { createNotesController } from './app_notes.js?v=254';
-import { createSettingsController } from './app_settings.js?v=444';
-import { createRenderController } from './app_render.js?v=444';
+import { createSettingsController } from './app_settings.js?v=445';
+import { createRenderController } from './app_render.js?v=445';
 import { createDataController } from './app_data.js?v=333';
 import { createActionController } from './app_actions.js?v=417';
 import { createFilterController } from './app_filters.js?v=254';
@@ -36,7 +36,7 @@ import { createExcelPlanController } from './app_excel_plan.js?v=254';
 import { createProjectsController } from './app_projects.js?v=254';
 import { createWorkflowController } from './app_workflows.js?v=254';
 import { createArchiveController } from './app_archive.js?v=354';
-import './app_statistics.js?v=444';
+import './app_statistics.js?v=445';
 
 export async function runPlanningApp() {
   const spec = window.PlanningSpec;
@@ -5977,12 +5977,13 @@ export async function runPlanningApp() {
   const movingProductRows=new Set();
   async function moveProductRow(row,from){
     const key=from+':'+row.id;if(movingProductRows.has(key))return;
-    let name=null;
-    if(from==='FOLLOW UP 2'){name=window.prompt('Namn i Collection Price',row.pre_lansering_namn||row.produktide||'');if(name===null)return;name=name.trim();if(!name){alert('Ange ett namn.');return;}}
+    const destination=from==='FOLLOW UP 2'?'Collection Price':'Collection Follow Up 2';
+    let name=window.prompt('Namn i '+destination,from==='FOLLOW UP 2'?(row.pre_lansering_namn||row.produktide||''):(row.produktide||''));
+    if(name===null)return;name=name.trim();if(!name){alert('Ange ett namn.');return;}
     movingProductRows.add(key);
     try{const result=await supabase.rpc('planning_move_collection_step',{p_source:from,p_id:String(row.id),p_name:name});if(result.error)throw result.error;
       await Promise.all(['UTVECKLING','FOLLOW UP 2'].map(t=>loadTableRowsFromData(state,t,APP_CONFIG.tables[t])));render();
-    }catch(e){alert('Kunde inte flytta raden: '+e.message);}finally{movingProductRows.delete(key);}
+    }catch(e){alert(e.code==='P2001'?e.message:'Kunde inte flytta raden: '+e.message);}finally{movingProductRows.delete(key);}
   }
   const copyingSizeRows=new Set();
   async function createPriceSize(row){
@@ -6070,19 +6071,6 @@ export async function runPlanningApp() {
         event.preventDefault();
         event.stopPropagation();
         openFloatingActionMenu(moreButton, [
-          {
-            label: 'TODO',
-            title: 'Öppna TODO för denna Collection och produkt',
-            action: async () => openLocalTodoPanel(tableName, {
-              collection: String(row?.collection || '').trim(),
-              product: String(row?.produktide || '').trim(),
-            }),
-          },
-          {
-            label: 'Arkiv',
-            title: 'Lägg raden i Arkiv',
-            action: async () => runRowAction(tableName, tableConfig, row, 'archive'),
-          },
           {
             label: 'Ta bort',
             title: 'Ta bort raden',
