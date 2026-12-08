@@ -3937,7 +3937,7 @@ button[aria-label="Stäng"]:active {
 .data-table th.compact-collection-drop{letter-spacing:0;white-space:nowrap}
 
 /* v420: balanced Collection Price columns with room for notes. */
-.data-table.data-table--collection-price{min-width:980px}
+.data-table.data-table--collection-price{min-width:0;width:100%;table-layout:fixed}
 .data-table--collection-price td{vertical-align:middle}
 .data-table--collection-price .launch-comment-preview{line-height:1.45}
 
@@ -3960,3 +3960,34 @@ button[aria-label="Stäng"]:active {
 /* v431: seven balanced pre-launch stages. */
 .data-table.data-table--pre-launch{min-width:1250px}
 .data-table--pre-launch td{vertical-align:middle}
+
+/* v433: Design ToDo and Done share the modal equally. */
+#designDiary.design-todo-modal{width:min(1100px,94vw);max-height:90vh;overflow:auto}
+.design-todo-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;min-height:320px}
+.design-todo-column{min-width:0}
+.design-todo-column+ .design-todo-column{border-left:1px solid var(--line);padding-left:24px}
+.design-todo-column-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px}
+.design-todo-column>h3{display:flex;align-items:center;min-height:54px;margin:0 0 16px}
+.design-todo-column-header h3{margin:0}
+.design-todo-column-header{margin-bottom:16px}
+.design-todo-list{display:grid;gap:10px}
+#designDiary .design-todo-row{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;line-height:1.5;cursor:pointer}
+#designDiary .design-todo-row.is-done{background:#e8f2e7;border-color:#c8ddc5}
+#designDiary .design-todo-row:hover{border-color:#819b79}
+#designDiary .design-todo-row:focus-visible{outline:2px solid #54754c;outline-offset:2px}
+.design-todo-product{font-size:12px;color:var(--muted)}
+#designDiary .design-todo-new{display:block;margin-bottom:16px}
+#designDiary .design-todo-new[hidden]{display:none}
+#designDiary .design-todo-new>div{display:flex;gap:8px;margin-top:8px}
+#designDiary textarea{font:inherit;padding:12px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+@media(max-width:600px){.design-todo-columns{gap:12px}.design-todo-column+ .design-todo-column{padding-left:12px}.design-diary-header{flex-wrap:wrap}.design-todo-column-header{flex-wrap:wrap}}
+
+/* v443: fit all Collection Price columns to the available width. */
+.data-table.data-table--collection-price th,.data-table.data-table--collection-price td{min-width:0;padding:10px 5px;overflow-wrap:anywhere;white-space:normal}
+.data-table.data-table--collection-price .cell-text,.data-table.data-table--collection-price .cell-chip{white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0}
+.data-table.data-table--collection-price .cell-editor{width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:5px}
+.data-table.data-table--collection-price .row-actions{min-width:0;gap:0;justify-content:center}
+.data-table.data-table--collection-price .row-actions__button{min-width:0;padding:4px;width:100%}
+.start-order-button{display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;color:inherit;padding:5px;cursor:pointer}
+.start-order-button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.start-order-quantity{display:flex;align-items:center;gap:8px}.start-order-quantity input{min-width:0;flex:1}

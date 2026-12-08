@@ -50,6 +50,10 @@ export function createSettingsController({
     }
 
     state.activeTableName = tableName;
+    state.collectionVisionSelected = false;
+    state.preLaunchSelected = false;
+    state.editingCell = null;
+    state.savingCell = null;
     state.settingsPanelOpen = false;
     state.settingsView = 'menu';
     state.linksPanelOpen = false;
@@ -834,7 +838,7 @@ export function createSettingsController({
 
     const heading = document.createElement('div');
     if (state.settingsView === 'lists') {
-      heading.innerHTML = '<p class="side-panel__eyebrow">Settings</p><h2 class="side-panel__title">Listor</h2><p>Supplier, TODO / Kategori och Storlek</p>';
+      heading.innerHTML = '<p class="side-panel__eyebrow">Settings</p><h2 class="side-panel__title">Listor</h2><p>Supplier, TODO / Kategori, Storlek och Sortiment category</p>';
     } else if (state.settingsView === 'document_links') {
       heading.innerHTML = `
         <p class="side-panel__eyebrow">Settings</p>
@@ -905,8 +909,12 @@ export function createSettingsController({
         return card;
       };
 
+      for (const [tableName, title] of [['TODO', 'TODO'], ['MEETINGS', 'Meetings'], ['RAPPORTER', 'Rapporter']]) {
+        menu.appendChild(createCard({ title, subtitle: 'Öppna vy', onClick: () => openTableFromSettings(tableName) }));
+      }
+
       if (isAdmin()) {
-        for(const [kind,title] of [['suppliers','Supplier'],['todo_categories','TODO / Kategori'],['sizes','Storlek']])menu.appendChild(createCard({title,subtitle:'Redigera lista',adminOnly:true,onClick:async()=>{if(!isAdmin())return;await listsController.load();listsController.open(kind);}}));
+        for(const [kind,title] of [['suppliers','Supplier'],['todo_categories','TODO / Kategori'],['sizes','Storlek'],['assortment_categories','Sortiment category']])menu.appendChild(createCard({title,subtitle:'Redigera lista',adminOnly:true,onClick:async()=>{if(!isAdmin())return;await listsController.load();listsController.open(kind);}}));
         menu.appendChild(createCard({
           title: 'Checklistor',
           subtitle: 'Hantera kolumn-checklistor',

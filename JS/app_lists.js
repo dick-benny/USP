@@ -1,4 +1,5 @@
 export const LIST_TYPES = {
+  dropdown_assortment_category: 'assortment_categories',
   dropdown_collection_size: 'sizes',
   dropdown_dev_syfte: 'suppliers',
   dropdown_pre_dev_kategori: 'suppliers',
@@ -16,11 +17,11 @@ export function editorOptions(dropdown, current = '', isDraft = false) {
 }
 
 export function createListsController({ supabase, APP_CONFIG, state, isAdmin, render }) {
-  let rows = { suppliers: [], collections: [], todo_categories: [], sizes: [] };
+  let rows = { suppliers: [], collections: [], todo_categories: [], sizes: [], assortment_categories: [] };
   let errorMessage = '';
   let busy = false;
   let pending;let listDialog=null;let dialogKind=null;
-  const listLabels={suppliers:'Supplier',todo_categories:'TODO / Kategori',sizes:'Storlek'};
+  const listLabels={suppliers:'Supplier',todo_categories:'TODO / Kategori',sizes:'Storlek',assortment_categories:'Sortiment category'};
   function refresh(){render();if(listDialog?.isConnected){const content=listDialog.querySelector('.list-modal-content');content.replaceChildren(panel(dialogKind));}}
   function open(kind){if(!isAdmin()||!listLabels[kind])return;listDialog?.remove();dialogKind=kind;const previous=document.activeElement;listDialog=document.createElement('dialog');listDialog.className='cp-modal';listDialog.style.width='min(850px,94vw)';const close=document.createElement('button');close.type='button';close.className='secondary-button';close.textContent='Stäng';const dismiss=()=>{if(busy)return;listDialog.close();listDialog.remove();listDialog=null;previous?.focus();};close.onclick=dismiss;listDialog.oncancel=e=>{e.preventDefault();dismiss();};const content=document.createElement('div');content.className='list-modal-content';content.append(panel(kind));listDialog.append(close,content);document.body.append(listDialog);listDialog.showModal();}
 
@@ -48,10 +49,10 @@ export function createListsController({ supabase, APP_CONFIG, state, isAdmin, re
     if (pending) return pending;
     pending = (async () => {
       try {
-        const result = await Promise.all(['suppliers', 'collections', 'todo_categories', 'sizes'].map(async kind => {
+        const result = await Promise.all(['suppliers', 'collections', 'todo_categories', 'sizes', 'assortment_categories'].map(async kind => {
           if(kind==='collections'){
             const {data,error}=await supabase.from('planning_collection_calendar').select('id,year,season,archived').order('year').order('season');if(error)throw error;
-            return [kind,[...new Map((data||[]).filter(r=>r.archived!==true).map(r=>{const name=String(r.year).slice(-2)+' '+(r.season==='SPRING'?'Spring':'Fall');return [name,{id:r.id,name,is_active:true}];})).values()]];
+            return [kind,[...new Map((data||[]).filter(r=>r.archived!==true).sort((a,b)=>Number(a.year)-Number(b.year)||(a.season==='SPRING'?0:1)-(b.season==='SPRING'?0:1)).map(r=>{const name=String(r.year).slice(-2)+' '+(r.season==='SPRING'?'Spring':'Fall');return [name,{id:r.id,name,is_active:true}];})).values()]];
           }
           const { data, error } = await supabase.from(`planning_${kind}`).select('id,name,sort_order,is_active')
             .order('sort_order').order('name');
@@ -61,8 +62,8 @@ export function createListsController({ supabase, APP_CONFIG, state, isAdmin, re
         rows = Object.fromEntries(result);
         errorMessage = '';
       } catch (error) {
-        rows = { suppliers: [], collections: [], todo_categories: [], sizes: [] };
-        errorMessage = 'Listorna kunde inte hämtas. Kontrollera anslutningen och att SQL för v333, v346 och v413 har körts.';
+        rows = { suppliers: [], collections: [], todo_categories: [], sizes: [], assortment_categories: [] };
+        errorMessage = 'Listorna kunde inte hämtas. Kontrollera anslutningen och att SQL för v333, v346, v413 och v438 har körts.';
         console.error('Planning lists:', error);
       }
       apply();
@@ -107,7 +108,7 @@ export function createListsController({ supabase, APP_CONFIG, state, isAdmin, re
       retry.onclick = async () => { await load(); refresh(); };
       root.append(error, retry);
     }
-    for (const [kind, label] of [['suppliers', 'Supplier'], ['todo_categories', 'TODO / Kategori'], ['sizes', 'Storlek']]) {
+    for (const [kind, label] of [['suppliers', 'Supplier'], ['todo_categories', 'TODO / Kategori'], ['sizes', 'Storlek'], ['assortment_categories', 'Sortiment category']]) {
       if(selectedKind && kind!==selectedKind)continue;
       const heading = document.createElement('h4'); heading.textContent = label; root.append(heading);
       for (const item of [...rows[kind], null]) {
