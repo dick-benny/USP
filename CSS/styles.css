@@ -3991,3 +3991,10 @@ button[aria-label="Stäng"]:active {
 .start-order-button{display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;color:inherit;padding:5px;cursor:pointer}
 .start-order-button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .start-order-quantity{display:flex;align-items:center;gap:8px}.start-order-quantity input{min-width:0;flex:1}
+
+/* v447: centered launch dates and right-aligned actions. */
+.view-card__header.launch-plan-header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.launch-plan-header .view-card__title-block{display:contents}
+.launch-plan-header .view-card__title{justify-self:start}
+.launch-plan-header .launch-dates-button{grid-column:2;font-weight:700;justify-self:center;white-space:nowrap}
+.launch-plan-header .view-actions{grid-column:3;justify-self:end}

@@ -1,0 +1,27 @@
+STUDIO – komplett version v454
+Teknisk städning, etapp 2 – 2026-12-09
+
+ÄNDRINGAR
+Huvudmenyn har flyttats från app_main.js till app_navigation.js.
+Vyernas åtgärdsknappar har flyttats till app_view_actions.js.
+Koden använder samma tillstånd och befintliga funktioner som tidigare. Menyordning, vyalias, visningsnamn, knapptexter, behörigheter och klickbeteenden är oförändrade.
+Äldre kodgrenar behålls eftersom de fortfarande kan nås via befintliga funktioner. Denna etapp inför inga nya funktioner.
+
+INSTALLATION
+1. Spara studio_v453_aterstallningskopia.zip separat.
+2. Packa upp studio_v454_komplett.zip. Ladda upp JS, CSS, studio.svg och index.html till samma webbrot som tidigare. Behåll mappstrukturen. Ladda helst upp nya JS-moduler först och index.html sist.
+3. Tryck Ctrl+F5 och kontrollera att inloggning och dina vanliga vyer öppnas.
+Ingen SQL ska köras. Databasen, databasfunktionerna och samtliga SQL-filer är oförändrade.
+
+ÅTERSTÄLLNING
+Packa upp studio_v453_aterstallningskopia.zip och ersätt applikationsfilerna med dessa. Tryck Ctrl+F5. De extra modulerna från v454 kan ligga kvar oanvända. Ingen databasåterställning behövs och nya produktdata behålls.
+Återställningskopian omfattar de lokala applikationsfilerna i levererad v453, inte en databasexport eller hämtning av webbserverns aktuella filer.
+
+DOKUMENTATION
+ARKITEKTUR_v454.txt beskriver denna etapp. ARKITEKTUR_v453.txt beskriver datakopplingarna och föregående uppdelning.
+QA/KONTROLLER_v454.txt beskriver tester och begränsningar.
+QA/verify-baseline.cjs jämför denna version med en uppackad v453 utan databasanslutning:
+node QA/verify-baseline.cjs "C:\sökväg\till\v453" "C:\sökväg\till\v454"
+QA/FILE_MANIFEST.json innehåller SHA-256 för alla övriga filer i leveransen.
+SQL-mappen och tidigare LAS_MIG-filer är historiskt referensmaterial. Kör inte gamla migrationer för denna uppdatering.
+Inget har publicerats från chatten.

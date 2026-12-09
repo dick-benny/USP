@@ -10,6 +10,14 @@ export function createStartOrder({supabase,onSaved}) {
     const actions=el('div',null,'cp-actions');actions.append(close,add,save);
     form.append(el('h2','Start Order – '+(row.pre_lansering_namn||row.produktide||'')),table,message,actions);dialog.append(form);document.body.append(dialog);dialog.showModal();
     let busy=false,sizes=[];
+    const softAss=String(row.kategori||'').trim().toLowerCase()==='softass';
+    async function loadSizes(){
+      if(!softAss)return supabase.from('planning_sizes').select('name').eq('is_active',true).order('sort_order').order('name');
+      const catalog=await supabase.from('planning_custom_lists').select('id,name');if(catalog.error)throw catalog.error;
+      const list=(catalog.data||[]).find(item=>item.name.trim().toLowerCase().replace(/\s+/g,' ')==='storlek softass');
+      if(!list)throw Error('Listan Storlek SoftAss saknas i Settings.');
+      return supabase.from('planning_custom_list_values').select('name').eq('list_id',list.id).eq('is_active',true).order('sort_order').order('name');
+    }
     function lock(value){busy=value;form.querySelectorAll('button,input,select').forEach(n=>n.disabled=value);}
     function dismiss(){if(busy)return;dialog.close();dialog.remove();previous?.focus();}
     close.onclick=dismiss;dialog.oncancel=e=>{e.preventDefault();dismiss();};
@@ -36,7 +44,7 @@ export function createStartOrder({supabase,onSaved}) {
       catch(error){message.textContent='Kunde inte spara: '+error.message;lock(false);}
     };
     lock(true);message.textContent='Hämtar…';
-    try{const [list,record]=await Promise.all([supabase.from('planning_sizes').select('name').eq('is_active',true).order('sort_order').order('name'),supabase.from('utveckling').select('collection_start_order').eq('id',row.id).single()]);if(list.error)throw list.error;if(record.error)throw record.error;if(!dialog.isConnected)return;sizes=(list.data||[]).map(r=>r.name);const items=record.data?.collection_start_order||[];items.forEach(addRow);if(!items.length){addRow({size:'200x300',quantity:10});addRow({size:'290x350',quantity:10});}message.textContent='';lock(false);}
+    try{const [list,record]=await Promise.all([loadSizes(),supabase.from('utveckling').select('collection_start_order').eq('id',row.id).single()]);if(list.error)throw list.error;if(record.error)throw record.error;if(!dialog.isConnected)return;sizes=(list.data||[]).map(r=>r.name);if(!softAss&&!sizes.some(name=>name.toLowerCase()==='sample'))sizes.push('Sample');const items=record.data?.collection_start_order||[];items.forEach(addRow);if(!items.length&&!softAss){addRow({size:'200x300',quantity:10});addRow({size:'290x350',quantity:10});addRow({size:sizes.find(name=>name.toLowerCase()==='sample')||'Sample'});}message.textContent='';lock(false);}
     catch(error){message.textContent='Kunde inte hämta Start Order: '+error.message;lock(false);add.disabled=save.disabled=true;}
   };
 }

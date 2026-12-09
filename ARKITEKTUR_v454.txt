@@ -1,0 +1,18 @@
+ARKITEKTUR – v454, etapp 2
+
+JS/app_navigation.js
+createNavigation tar emot nav-element, vykonfiguration, delat state och befintliga callbacks. Returnerar createNav. Ansvarar för menyknappar, vald vy, vyalias samt exakt samma återställning av öppna paneler vid vybyte som tidigare.
+NAV_LABELS hämtas från app_view_labels.js. Begränsning av vilka vyer användaren får se sker fortfarande genom tableEntries från app_view_config.js.
+
+JS/app_view_actions.js
+createViewActions tar emot delat state och befintliga callbacks och returnerar createTopActions. Ansvarar för knapparna i vyhuvudena och ÅTGÄRD-menyn i Lanseringsplan. Åtgärder delegeras till samma implementationer som tidigare.
+Ny produkt, TODO, arkiv, utskrift, Collections och de äldre vyernas knappar är flyttade utan ändrad logik. Lokala variabler för respektive verktygsrad behålls i samma funktion och samma klickhändelser.
+
+JS/app_main.js
+Skapar nu navigation och åtgärdskontroller via explicita beroenden, istället för att själv innehålla hela implementationerna. Skapandet ligger vid samma punkt i uppstarten som respektive tidigare funktionsblock. Övriga sparflöden är oförändrade.
+
+OFÖRÄNDRAT
+Vykonfiguration, delade vyer, databasnycklar, checklistkopplingar, prisformler, Start Order, listor, filter, produktflyttar, CSS och SQL. Se ARKITEKTUR_v453.txt för kartan över datakopplingarna.
+
+FORTSATT ARBETE
+Huvudfilen innehåller fortfarande äldre panel- och redigeringskod. Fortsätt med små extraktioner och jämförelsetester. Ändra inte databasmodell, delade nycklar eller synligt beteende som en del av kodstädningen.

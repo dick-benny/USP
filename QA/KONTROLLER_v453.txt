@@ -1,0 +1,21 @@
+KONTROLLER – v453
+
+GODKÄNT
+- Vykonfiguration jämförd med v452 för admin, Lina, Maja och övrig användare: identiska kolumner, ordning, dolda fält, dropdowns och vyurval.
+- Collection Price behåller samma objektidentitet som sin registrerade vykonfiguration.
+- Meny- och checklistnamn identiska med v452.
+- Produktflyttar jämförda mot tidigare kod med simulerade svar: båda steg, namnfråga, avbryt, tomt namn, dubblett, annat fel och Ny storlek ger samma anrop/meddelanden/omladdning.
+- Alla 42 JS-filer kontrollerade med node --check.
+- Alla lokala ES-modulimporter pekar på befintliga filer.
+- Alla CSS- och SQL-filer är byte-identiska med v452.
+- Prisberäkning, Start Order, TODO, filter, listor, Collection Calendar och checklistmotorn är byte-identiska med v452.
+- Headless Edge med helt simulerad datakälla: uppstart och 14 vy-/Settings-/Checklistor-tillstånd jämförda. Samma synliga texter och tabellbredder; inga JavaScript-sidfel. Skärmbredd 1440 px.
+- Paketens innehåll kontrollerat mot källmapparna med SHA-256.
+
+BEGRÄNSNINGAR
+Testerna gjordes lokalt med testdata. Ingen anslutning till produktionsdatabasen användes och ingen publicering genomfördes. Detta verifierar refaktoreringen, inte att samtliga historiska funktioner är felfria eller att produktionsdatabasen har alla tidigare migrationer.
+
+KÖRA OM DEN MEDFÖLJANDE JÄMFÖRELSEN
+Packa upp återställningskopian i en separat mapp. Kör:
+node QA/verify-baseline.cjs "C:\sökväg\till\uppackad-v452"
+Kör från baseline-mappen eller använd absolut sökväg till skriptet. Skriptet läser filer och kör simulerade kontroller; det ansluter inte till databasen.

@@ -41,7 +41,8 @@ insert into public.planning_sizes(id,name,sort_order) values
 ('41300000-0000-4000-8000-000000000002','100x160',20),
 ('41300000-0000-4000-8000-000000000003','130x270',30),
 ('41300000-0000-4000-8000-000000000004','200x300',40),
-('41300000-0000-4000-8000-000000000005','290+x350',50)
+('41300000-0000-4000-8000-000000000005','290x350',50)
 on conflict do nothing;
 commit;
 select name,is_active from public.planning_sizes order by sort_order,name;
+

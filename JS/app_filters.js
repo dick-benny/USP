@@ -198,6 +198,9 @@ export function createFilterController({
       }
 
       if (!value || isAllFilterValue(value)) return true;
+      if(field==='kategori'&&['UTVECKLING','FOLLOW UP 2','PRE LANSERING','LANSERINGSPLAN'].includes(tableName)) {
+        return String(row[field]??'').trim().toLocaleLowerCase('sv-SE')===String(value).trim().toLocaleLowerCase('sv-SE');
+      }
       return String(row[field] ?? '') === value;
     });
   }

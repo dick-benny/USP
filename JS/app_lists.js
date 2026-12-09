@@ -1,4 +1,6 @@
 export const LIST_TYPES = {
+  dropdown_dev_kategori: 'product_categories',
+  dropdown_product_kategori: 'product_categories',
   dropdown_assortment_category: 'assortment_categories',
   dropdown_collection_size: 'sizes',
   dropdown_dev_syfte: 'suppliers',
@@ -17,10 +19,11 @@ export function editorOptions(dropdown, current = '', isDraft = false) {
 }
 
 export function createListsController({ supabase, APP_CONFIG, state, isAdmin, render }) {
-  let rows = { suppliers: [], collections: [], todo_categories: [], sizes: [], assortment_categories: [] };
+  let rows = { suppliers: [], collections: [], todo_categories: [], sizes: [], assortment_categories: [], product_categories: [] };
   let errorMessage = '';
   let busy = false;
   let pending;let listDialog=null;let dialogKind=null;
+  const customLists=new Map();
   const listLabels={suppliers:'Supplier',todo_categories:'TODO / Kategori',sizes:'Storlek',assortment_categories:'Sortiment category'};
   function refresh(){render();if(listDialog?.isConnected){const content=listDialog.querySelector('.list-modal-content');content.replaceChildren(panel(dialogKind));}}
   function open(kind){if(!isAdmin()||!listLabels[kind])return;listDialog?.remove();dialogKind=kind;const previous=document.activeElement;listDialog=document.createElement('dialog');listDialog.className='cp-modal';listDialog.style.width='min(850px,94vw)';const close=document.createElement('button');close.type='button';close.className='secondary-button';close.textContent='Stäng';const dismiss=()=>{if(busy)return;listDialog.close();listDialog.remove();listDialog=null;previous?.focus();};close.onclick=dismiss;listDialog.oncancel=e=>{e.preventDefault();dismiss();};const content=document.createElement('div');content.className='list-modal-content';content.append(panel(kind));listDialog.append(close,content);document.body.append(listDialog);listDialog.showModal();}
@@ -59,11 +62,19 @@ export function createListsController({ supabase, APP_CONFIG, state, isAdmin, re
           if (error) throw error;
           return [kind, data || []];
         }));
+        const catalog=await supabase.from('planning_custom_lists').select('id,name').order('name');
+        if(catalog.error)throw catalog.error;
+        const entries=await supabase.from('planning_custom_list_values').select('id,list_id,name,sort_order,is_active').order('sort_order').order('name');
+        if(entries.error)throw entries.error;
+        for(const kind of customLists.keys())delete listLabels[kind];customLists.clear();
+        for(const item of catalog.data||[]){const kind='custom:'+item.id;customLists.set(kind,item.id);listLabels[kind]=item.name;result.push([kind,(entries.data||[]).filter(row=>row.list_id===item.id)]);}
+        const productList=(catalog.data||[]).find(item=>item.name.trim().toLocaleLowerCase('sv-SE').replace(/\s+/g,' ')==='produkt kategori');
+        result.push(['product_categories',productList?(entries.data||[]).filter(row=>row.list_id===productList.id):[]]);
         rows = Object.fromEntries(result);
         errorMessage = '';
       } catch (error) {
-        rows = { suppliers: [], collections: [], todo_categories: [], sizes: [], assortment_categories: [] };
-        errorMessage = 'Listorna kunde inte hämtas. Kontrollera anslutningen och att SQL för v333, v346, v413 och v438 har körts.';
+        rows = { suppliers: [], collections: [], todo_categories: [], sizes: [], assortment_categories: [], product_categories: [] };
+        errorMessage = 'Listorna kunde inte hämtas. Kontrollera anslutningen och att SQL för v333, v346, v413, v438 och v448 har körts.';
         console.error('Planning lists:', error);
       }
       apply();
@@ -82,10 +93,11 @@ export function createListsController({ supabase, APP_CONFIG, state, isAdmin, re
     busy = true;
     refresh();
     try {
-      const query = supabase.from(`planning_${kind}`);
+      const listId=customLists.get(kind);
+      const query = supabase.from(listId?'planning_custom_list_values':`planning_${kind}`);
       const { data, error } = item
-        ? await query.update(patch).eq('id', item.id).select('id')
-        : await query.insert(patch).select('id');
+        ? await (listId?query.update(patch).eq('id', item.id).eq('list_id',listId):query.update(patch).eq('id', item.id)).select('id')
+        : await query.insert(listId?{...patch,list_id:listId}:patch).select('id');
       if (error) throw error;
       if (!data?.length) throw new Error('Ingen ändring sparades. Kontrollera adminbehörigheten.');
       await load();
@@ -108,15 +120,15 @@ export function createListsController({ supabase, APP_CONFIG, state, isAdmin, re
       retry.onclick = async () => { await load(); refresh(); };
       root.append(error, retry);
     }
-    for (const [kind, label] of [['suppliers', 'Supplier'], ['todo_categories', 'TODO / Kategori'], ['sizes', 'Storlek'], ['assortment_categories', 'Sortiment category']]) {
+    for (const [kind, label] of Object.entries(listLabels)) {
       if(selectedKind && kind!==selectedKind)continue;
       const heading = document.createElement('h4'); heading.textContent = label; root.append(heading);
-      for (const item of [...rows[kind], null]) {
+      for (const item of [...(rows[kind]||[]), null]) {
         const form = document.createElement('form'); form.className = 'planning-lists__row';
         const name = document.createElement('input'); name.value = item?.name || ''; name.required = true; name.maxLength = 120;
         name.placeholder = `Ny ${label}`; name.setAttribute('aria-label', `${label} namn`);
         const order = document.createElement('input'); order.type = 'number'; order.step = '1'; order.min = '-2147483648'; order.max = '2147483647';
-        order.value = item?.sort_order ?? Math.min(2147483647, Math.max(0, ...rows[kind].map(r => r.sort_order)) + 10);
+        order.value = item?.sort_order ?? Math.min(2147483647, Math.max(0, ...(rows[kind]||[]).map(r => r.sort_order)) + 10);
         order.required = true; order.setAttribute('aria-label', `${label} ordning`);
         const save = document.createElement('button'); save.className = 'secondary-button'; save.type = 'submit'; save.textContent = item ? 'Spara' : 'Lägg till';
         if(item && !item.is_active)form.classList.add('is-inactive');
@@ -138,6 +150,23 @@ export function createListsController({ supabase, APP_CONFIG, state, isAdmin, re
     }
     return root;
   }
-  return { load, panel, open, getError: () => errorMessage };
+  function directory(){
+    const root=document.createElement('div');root.className='settings-list-directory';
+    if(!isAdmin())return root;
+    if(errorMessage){const message=document.createElement('p');message.textContent=errorMessage;message.setAttribute('role','alert');root.append(message);}
+    for(const [kind,name] of Object.entries(listLabels)){const button=document.createElement('button');button.type='button';button.className='settings-list-name';button.textContent=name;button.onclick=()=>open(kind);root.append(button);}
+    const add=document.createElement('button');add.type='button';add.className='secondary-button';add.textContent='Ny Lista/filter';add.disabled=busy||!!errorMessage;
+    add.onclick=async()=>{
+      if(busy||!isAdmin())return;
+      const raw=window.prompt('Namn på ny lista/filter');if(raw===null)return;const name=raw.trim();
+      if(!name||name.length>120){alert('Ange ett namn med 1–120 tecken.');return;}
+      if(Object.values(listLabels).some(label=>label.toLocaleLowerCase('sv-SE')===name.toLocaleLowerCase('sv-SE'))){alert('En lista med detta namn finns redan.');return;}
+      busy=true;add.disabled=true;
+      try{const {data,error}=await supabase.from('planning_custom_lists').insert({name}).select('id').single();if(error)throw error;await load();render();if(data)open('custom:'+data.id);}
+      catch(error){alert(error.code==='23505'?'En lista med detta namn finns redan.':'Kunde inte skapa lista: '+error.message);}
+      finally{busy=false;refresh();}
+    };root.append(add);return root;
+  }
+  return { load, panel, open, directory, getError: () => errorMessage };
 }
 

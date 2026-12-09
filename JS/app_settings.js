@@ -1,3 +1,4 @@
+import { CHECKLIST_VIEW_LABELS } from './app_view_labels.js?v=453';
 export function createSettingsController({
   supabase,
   listsController,
@@ -146,23 +147,14 @@ export function createSettingsController({
     'B2C Intro': { sourceTable: 'DIG PROD', category: 'B2C-intro' },
   };
 
+  function getSettingsTableLabel(name) {
+
+    return CHECKLIST_VIEW_LABELS[name] || tableEntries.find(([key])=>key===name)?.[1]?.title || name;
+  }
   function getSettingsTableOptions() {
-    const names = tableEntries
-      .map(([tableName]) => tableName)
-      .filter((tableName) => tableName !== 'RUTINER');
-
-    const withVirtualDigprod = [];
-    names.forEach((name) => {
-      withVirtualDigprod.push(name);
-      if (name === 'DIG PROD') {
-        withVirtualDigprod.push('B2B Intro', 'B2C Intro');
-      }
-    });
-
-    return withVirtualDigprod;
+    return tableEntries.map(([name])=>name).filter(name=>!['RUTINER','STATISTICS','SÄLJINTRO','DIG PROD'].includes(name));
   }
 
-  
   function getSettingsColumnOptions(tableName) {
     const virtual = CHECKLIST_VIRTUAL_TABLES[tableName] || null;
     const sourceTableName = virtual?.sourceTable || tableName;
@@ -662,10 +654,12 @@ export function createSettingsController({
     const select = document.createElement('select');
     select.className = 'detail-field__control settings-checklist__select';
     select.innerHTML = '<option value="">Välj tabell</option>';
-    getSettingsTableOptions().forEach((name) => {
+    const names=getSettingsTableOptions();
+    if(value&&!names.includes(value))names.push(value);
+    names.forEach((name) => {
       const option = document.createElement('option');
       option.value = name;
-      option.textContent = name;
+      option.textContent = getSettingsTableLabel(name);
       if (value === name) option.selected = true;
       select.appendChild(option);
     });
@@ -838,7 +832,7 @@ export function createSettingsController({
 
     const heading = document.createElement('div');
     if (state.settingsView === 'lists') {
-      heading.innerHTML = '<p class="side-panel__eyebrow">Settings</p><h2 class="side-panel__title">Listor</h2><p>Supplier, TODO / Kategori, Storlek och Sortiment category</p>';
+      heading.innerHTML = '<p class="side-panel__eyebrow">Settings</p><h2 class="side-panel__title">Listor/filter</h2>';
     } else if (state.settingsView === 'document_links') {
       heading.innerHTML = `
         <p class="side-panel__eyebrow">Settings</p>
@@ -914,7 +908,7 @@ export function createSettingsController({
       }
 
       if (isAdmin()) {
-        for(const [kind,title] of [['suppliers','Supplier'],['todo_categories','TODO / Kategori'],['sizes','Storlek'],['assortment_categories','Sortiment category']])menu.appendChild(createCard({title,subtitle:'Redigera lista',adminOnly:true,onClick:async()=>{if(!isAdmin())return;await listsController.load();listsController.open(kind);}}));
+        menu.appendChild(createCard({title:'Listor/filter',subtitle:'',adminOnly:true,onClick:async()=>{if(!isAdmin())return;await listsController.load();state.settingsView='lists';render();}}));
         menu.appendChild(createCard({
           title: 'Checklistor',
           subtitle: 'Hantera kolumn-checklistor',
@@ -968,7 +962,7 @@ export function createSettingsController({
       }
 
       if (state.settingsView === 'lists') {
-        body.appendChild(listsController.panel());
+        body.appendChild(listsController.directory());
       } else if (state.settingsView === 'checklists') {
         const listCard = document.createElement('section');
         listCard.className = 'detail-card settings-list settings-checklist-card';
@@ -1326,7 +1320,7 @@ export function createSettingsController({
         getSettingsTableOptions().forEach((name) => {
           const option = document.createElement('option');
           option.value = name;
-          option.textContent = name;
+          option.textContent = getSettingsTableLabel(name);
           if (state.settingsDraft.tableName === name) option.selected = true;
           tableSelect.appendChild(option);
         });

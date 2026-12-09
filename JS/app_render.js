@@ -1,3 +1,4 @@
+import { PRICE_COLUMN_WIDTHS, PRELAUNCH_COLUMN_WIDTHS, followUpColumnWidths } from './app_column_layout.js?v=453';
 function fitTableHeadingLabels(table){
   if(!table.isConnected)return;
   table.querySelectorAll('.column-header__label').forEach(label=>{
@@ -324,6 +325,7 @@ export function createRenderController(deps) {
 
     const header = document.createElement('div');
     header.className = 'view-card__header';
+    if(tableName==='LANSERINGSPLAN')header.classList.add('launch-plan-header');
 
     const titleBlock = document.createElement('div');
     titleBlock.className = 'view-card__title-block';
@@ -362,6 +364,7 @@ export function createRenderController(deps) {
 
     const header = document.createElement('div');
     header.className = 'view-card__header';
+    if(tableName==='LANSERINGSPLAN')header.classList.add('launch-plan-header');
 
     const titleBlock = document.createElement('div');
     titleBlock.className = 'view-card__title-block';
@@ -396,6 +399,7 @@ export function createRenderController(deps) {
 
     const header = document.createElement('div');
     header.className = 'view-card__header';
+    if(tableName==='LANSERINGSPLAN')header.classList.add('launch-plan-header');
 
     const titleBlock = document.createElement('div');
     titleBlock.className = 'view-card__title-block';
@@ -465,19 +469,14 @@ export function createRenderController(deps) {
         th.style.width=column.field==='collection'?'110px':'80px';th.classList.add('compact-collection-drop');
       }
       if(tableName!=='LANSERINGSPLAN'&&['utv_ide','produktide','pre_lansering_namn'].includes(column.field))th.style.width='auto';
-      if(isCollectionPrice){
-        const widths={collection:'6%',product_drop:'6%',pre_lansering_namn:'10%',collection_price_category:'7%',__strategy_pricing:'7%',collection_price_size:'6.5%',collection_price_sqm:'6%',__production_cost:'6%',collection_price_landed:'6%',collection_price_markup:'6%',collection_price_text:'7%',__start_order:'5%',collection_price_notes:'7.5%',__actions__:'4%'};
-        if(widths[column.field])th.style.width=widths[column.field];
-      }
+      if(isCollectionPrice && PRICE_COLUMN_WIDTHS[column.field])th.style.width=PRICE_COLUMN_WIDTHS[column.field];
       if(isFollowUp){
-        const fixedWidth = tableName === 'FOLLOW UP 2' ? 694 : 594;
-        const widths={q_test:'100px',collection:'110px',product_drop:'80px',syfte:'140px',latest_erd_sample:'110px',sample_kontor:'110px',__actions__:'44px',produktide:`calc((100% - ${fixedWidth}px) * 0.4)`,beskrivning:`calc((100% - ${fixedWidth}px) * 0.6)`};
+        const widths=followUpColumnWidths(tableName);
         if(widths[column.field])th.style.width=widths[column.field];
       }
       if(isPreLaunch){
         if(column.type==='status')th.style.width='90px';
-        const widths={collection:'110px',product_drop:'80px',__actions__:'44px',__launch_copy_status:'110px',pre_lansering_namn:'calc((100% - 974px) * 0.45)',pre_lansering_anteckningar:'calc((100% - 974px) * 0.55)'};
-        if(widths[column.field])th.style.width=widths[column.field];
+        if(PRELAUNCH_COLUMN_WIDTHS[column.field])th.style.width=PRELAUNCH_COLUMN_WIDTHS[column.field];
       }
       if (getAlignment(column) === 'center') th.classList.add('is-center');
       if (isStatusColumn(column)) th.classList.add('status-column');
@@ -598,7 +597,7 @@ export function createRenderController(deps) {
         const isEditing = state.editingCell === cellKey;
         const isSaving = state.savingCell === cellKey;
         const isReadonlyRow = isVirtualModalTodoRow(row);
-        const editableText = isEditableTextColumn(column) && !!row.id && !row.is_done && !isReadonlyRow;
+        const editableText = isEditableTextColumn(column, row) && !!row.id && !row.is_done && !isReadonlyRow;
         const editableDropdown = isEditableDropdownColumn(column) && !!row.id && !row.is_done && !isReadonlyRow;
         const statusToggle = isStatusColumn(column) && !!row.id && !row.is_done && !isReadonlyRow;
         const editable = editableText || editableDropdown || statusToggle;

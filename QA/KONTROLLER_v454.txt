@@ -1,0 +1,14 @@
+KONTROLLER – v454
+
+GODKÄNT
+- 26 kombinationer av vy och Collection Vision-läge: samma knappar, texter och ordning som v453.
+- Varje knapp i dessa verktygsrader samt Lanseringsplans ÅTGÄRD-menypunkter provade med simulerade callbacks. Samma anrop, meddelanden och tillståndsändringar som tidigare.
+- Huvudmenyns vyalias, urval, markeringar och samtliga vybyten jämförda mot tidigare kod.
+- Alla 44 JavaScript-filer godkända med node --check. Alla lokala ES-modulimporter finns.
+- Samtliga SQL- och CSS-filer byte-identiska med v453.
+- Vykonfiguration, vynamn, kolumnbredder, produktflyttar, prislogik, Start Order, Settings, listor, filter och tabellrendering byte-identiska med v453.
+- Webbläsartest i headless Edge med helt simulerad datakälla: uppstart samt 14 vy-/Settings-/Checklistor-tillstånd. Identisk synlig text och tabellbredd vid 1440 px. Inga JavaScript-sidfel.
+- Komplett version och återställningskopia verifierade fil för fil med SHA-256 mot respektive lokal källmapp.
+
+BEGRÄNSNINGAR
+Ingen produktionsdatabas kontaktades och ingen publicering gjordes. Testerna jämför denna kodstädning med föregående version; de är inte en fullständig revision av alla äldre funktioner eller användarnas produktionsdata.
