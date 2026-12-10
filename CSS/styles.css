@@ -3998,3 +3998,23 @@ button[aria-label="Stäng"]:active {
 .launch-plan-header .view-card__title{justify-self:start}
 .launch-plan-header .launch-dates-button{grid-column:2;font-weight:700;justify-self:center;white-space:nowrap}
 .launch-plan-header .view-actions{grid-column:3;justify-self:end}
+
+.price-channel-toggle{font:inherit;font-weight:700;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 7px;cursor:pointer;max-width:100%}.price-channel-toggle:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* v457: compact assortment ranges beside the Collection Price title. */
+.collection-price-header{flex-wrap:wrap;row-gap:12px}
+.collection-price-header .view-card__title-block{width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:18px 32px}
+.price-strategy-summary{display:grid;grid-template-columns:repeat(4,minmax(80px,1fr));gap:20px;align-items:start;max-width:680px;flex:0 1 580px}
+.price-strategy-summary__item{display:flex;flex-direction:column;gap:5px;text-align:center;min-width:0}
+.price-strategy-summary__item strong{font-size:15px;line-height:1.3}
+.price-strategy-summary__item span{font-size:14px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
+.collection-price-header>.view-actions{flex-basis:100%}
+@media(max-width:700px){.price-strategy-summary{width:100%;flex-basis:100%;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* v459: center assortment ranges within the space after the title. */
+.collection-price-header .price-strategy-summary{flex:1 1 400px;max-width:none;grid-template-columns:repeat(4,minmax(80px,130px));justify-content:center}
+@media(max-width:700px){.collection-price-header .price-strategy-summary{flex-basis:100%;grid-template-columns:repeat(4,minmax(0,130px))}}
+
+/* v460: New Product shares the Collection Price title row. */
+.collection-price-header .view-card__title-block{width:auto;flex:1;min-width:0}
+.collection-price-header>.view-actions{flex:0 0 auto;margin-left:auto;align-self:center}

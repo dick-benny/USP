@@ -1,4 +1,4 @@
-import { PRICE_COLUMN_WIDTHS, PRELAUNCH_COLUMN_WIDTHS, followUpColumnWidths } from './app_column_layout.js?v=453';
+import { PRICE_COLUMN_WIDTHS, PRELAUNCH_COLUMN_WIDTHS, followUpColumnWidths } from './app_column_layout.js?v=458';
 function fitTableHeadingLabels(table){
   if(!table.isConnected)return;
   table.querySelectorAll('.column-header__label').forEach(label=>{
@@ -38,6 +38,7 @@ export function createRenderController(deps) {
     createTopActions,
     createLaunchDates,
     createMeetingDate,
+    createPriceStrategySummary,
     createFilterBar,
     createCustomView,
     enhanceSortableHeaders,
@@ -341,6 +342,10 @@ export function createRenderController(deps) {
     const meetingHeading=['Collection Vision','Collection Follow Up 1','Collection Follow Up 2','Collection Price'].includes(tableConfig.title);
     if(tableName==='LANSERINGSPLAN'||meetingHeading)titleBlock.classList.add('launch-title-block');
     titleBlock.appendChild(title);
+    if(tableConfig.title==='Collection Price'&&typeof createPriceStrategySummary==='function'){
+      header.classList.add('collection-price-header');
+      titleBlock.appendChild(createPriceStrategySummary());
+    }
     if(meetingHeading && typeof createMeetingDate==='function'){const date=createMeetingDate(tableName,state.filtersByTable?.[tableName]?.collection);if(date)titleBlock.appendChild(date);}
     if(tableName==='LANSERINGSPLAN' && typeof createLaunchDates==='function') {
       const dates=createLaunchDates(state.filtersByTable?.[tableName]?.collection,state.filtersByTable?.[tableName]?.product_drop);
@@ -378,6 +383,10 @@ export function createRenderController(deps) {
     subtitle.textContent = getCurrentWeekSubtitle();
 
     titleBlock.appendChild(title);
+    if(tableConfig.title==='Collection Price'&&typeof createPriceStrategySummary==='function'){
+      header.classList.add('collection-price-header');
+      titleBlock.appendChild(createPriceStrategySummary());
+    }
     if(tableName!=='LANSERINGSPLAN')titleBlock.appendChild(subtitle);
     header.appendChild(titleBlock);
 
@@ -415,6 +424,10 @@ export function createRenderController(deps) {
     const meetingHeading=['Collection Vision','Collection Follow Up 1','Collection Follow Up 2','Collection Price'].includes(tableConfig.title);
     if(tableName==='LANSERINGSPLAN'||meetingHeading)titleBlock.classList.add('launch-title-block');
     titleBlock.appendChild(title);
+    if(tableConfig.title==='Collection Price'&&typeof createPriceStrategySummary==='function'){
+      header.classList.add('collection-price-header');
+      titleBlock.appendChild(createPriceStrategySummary());
+    }
     if(meetingHeading && typeof createMeetingDate==='function'){const date=createMeetingDate(tableName,state.filtersByTable?.[tableName]?.collection);if(date)titleBlock.appendChild(date);}
     if(tableName==='LANSERINGSPLAN' && typeof createLaunchDates==='function') {
       const dates=createLaunchDates(state.filtersByTable?.[tableName]?.collection,state.filtersByTable?.[tableName]?.product_drop);

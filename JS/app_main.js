@@ -1,21 +1,22 @@
-import { createNavigation } from './app_navigation.js?v=454';
-import { createViewActions } from './app_view_actions.js?v=454';
-import { configurePlanningViews } from './app_view_config.js?v=454';
-import { createProductTransfers } from './app_product_transfers.js?v=454';
-import { createLaunchDateButton } from './app_launch_date_button.js?v=454';
-import { createStartOrder } from './app_start_order.js?v=454';
-import { createStrategyPriceLookup } from './app_strategy_price_lookup.js?v=454';
-import { createStrategyPricing } from './app_strategy_pricing.js?v=454';
-import { PRICE_FIELDS, pricePatch, productionCost, usesManualCost } from './app_price.js?v=454';
-import { createDesignDiary } from './app_design_diary.js?v=454';
+import { createPriceProductDialog } from './app_price_product.js?v=460';
+import { createNavigation } from './app_navigation.js?v=460';
+import { createViewActions } from './app_view_actions.js?v=460';
+import { configurePlanningViews } from './app_view_config.js?v=460';
+import { createProductTransfers } from './app_product_transfers.js?v=460';
+import { createLaunchDateButton } from './app_launch_date_button.js?v=460';
+import { createStartOrder } from './app_start_order.js?v=460';
+import { createStrategyPriceLookup } from './app_strategy_price_lookup.js?v=460';
+import { createStrategyPricing } from './app_strategy_pricing.js?v=460';
+import { PRICE_FIELDS, pricePatch, productionCost, usesManualCost, priceMargin, priceMetrics, formatPriceInteger } from './app_price.js?v=460';
+import { createDesignDiary } from './app_design_diary.js?v=460';
 import { createMeetingDate } from './app_meeting_date.js?v=413';
 import { createLaunchDates } from './app_launch_dates.js?v=408';
 import { createReports } from './app_reports.js?v=366';
 import { createSchedule } from './app_schedule.js?v=370';
-import { createCollectionPlan } from './app_collection_plan.js?v=454';
+import { createCollectionPlan } from './app_collection_plan.js?v=460';
 import { launchShopifySummary } from './app_launch_status.js?v=344';
-import { createLaunchTodos } from './app_launch_todos.js?v=454';
-import { createListsController, LIST_TYPES, editorOptions } from './app_lists.js?v=454';
+import { createLaunchTodos } from './app_launch_todos.js?v=460';
+import { createListsController, LIST_TYPES, editorOptions } from './app_lists.js?v=460';
 import { supabase } from './supabase.js';
 import { createMeetingsController } from './app_meetings.js?v=332';
 import {
@@ -31,17 +32,17 @@ import {
 import { createTodoController } from './app_todo.js?v=347';
 import { createRowTodoController } from './app_row_todo.js?v=254';
 import { createNotesController } from './app_notes.js?v=254';
-import { createSettingsController } from './app_settings.js?v=454';
-import { createRenderController } from './app_render.js?v=454';
+import { createSettingsController } from './app_settings.js?v=460';
+import { createRenderController } from './app_render.js?v=460';
 import { createDataController } from './app_data.js?v=333';
 import { createActionController } from './app_actions.js?v=417';
-import { createFilterController } from './app_filters.js?v=454';
+import { createFilterController } from './app_filters.js?v=460';
 import { createColumnToolsController } from './app_column_tools.js?v=254';
 import { createExcelPlanController } from './app_excel_plan.js?v=254';
 import { createProjectsController } from './app_projects.js?v=254';
 import { createWorkflowController } from './app_workflows.js?v=254';
 import { createArchiveController } from './app_archive.js?v=354';
-import './app_statistics.js?v=454';
+import './app_statistics.js?v=460';
 
 export async function runPlanningApp() {
   const spec = window.PlanningSpec;
@@ -4271,7 +4272,25 @@ export async function runPlanningApp() {
     window.setTimeout(() => collectionSelect.focus(), 0);
   }
 
+  const openNewPriceProduct=createPriceProductDialog({
+    supabase,
+    getOptions:type=>APP_CONFIG.dropdowns[type]?.options||[],
+    getFilters:()=>state.filtersByTable['PRE LANSERING']||{},
+    getDefaults:()=>{
+      const config=APP_CONFIG.tables.UTVECKLING,payload={};
+      for(const column of config.columns){
+        if(column.field==='id'||column.field.startsWith('__'))continue;
+        let value=getDefaultValue('UTVECKLING',column);
+        if(column.type==='status')value=normalizeStatusValue(value);
+        if(column.type==='date')value=String(value||'').trim()||null;
+        payload[column.field]=value;
+      }
+      return payload;
+    },
+    onCreated:row=>{state.rowsByTable.UTVECKLING=[...(state.rowsByTable.UTVECKLING||[]),row];render();},
+  });
   const createTopActions = createViewActions({
+    openNewPriceProduct,
     state,
     TODO_TABLE,
     LOCAL_TODO_TABLES,
@@ -7606,6 +7625,21 @@ export async function runPlanningApp() {
   }
 
   function createStaticCellContent(row, column) {
+    if(['collection_price_text','__price_euro'].includes(column.field)){
+      const span=document.createElement('span');span.className='cell-text';const values=priceMetrics(row);
+      span.textContent=formatPriceInteger(column.field==='__price_euro'?values.euro:values.rrp);return span;
+    }
+    if(column.field==='__price_margin'){
+      const span=document.createElement('span');span.className='cell-text';const value=priceMargin(row);
+      span.textContent=value===null?'—':formatPriceInteger(value)+' %';return span;
+    }
+    if(column.field==='collection_price_channel'){
+      const button=document.createElement('button');button.type='button';button.className='price-channel-toggle';
+      const channel=row.collection_price_channel||'B2C';button.textContent=channel;
+      button.setAttribute('aria-label','Säljkanal '+channel+'. Byt till '+(channel==='B2B'?'B2C':'B2B'));
+      button.disabled=!!state.savingCell||!!row.is_done;
+      button.onclick=event=>{event.stopPropagation();void saveCellValue(preLaunchConfig,row,column,channel==='B2B'?'B2C':'B2B');};return button;
+    }
     if(column.field==='collection_price_xtra'){const span=document.createElement('span');span.className='cell-text';span.textContent=String(row.collection_price_xtra??2)+' %';return span;}
     if(column.field==='collection_price_sqm'&&usesManualCost(row)){const span=document.createElement('span');span.className='cell-text cell-text--muted';span.textContent='N/A';return span;}
     if (column.field === '__start_order') {
@@ -8764,7 +8798,8 @@ function createDetailPanel(tableName, tableConfig, row, options = {}) {
   const scheduleController = createSchedule({ supabase });
   const renderController = createRenderController({
     createMeetingDate:(tableName,collection)=>{const stage=tableName==='PRE DEV'&&state.collectionVisionSelected?1:tableName==='UTVECKLING'?3:tableName==='FOLLOW UP 2'?5:tableName==='PRE LANSERING'&&!state.preLaunchSelected?4:null;return createMeetingDate({supabase,collection,stage,onOpenCalendar:target=>{collectionPlanController.focusMeeting(target);state.activeTableName='COLLECTION PLAN';state.collectionVisionSelected=false;state.preLaunchSelected=false;state.editingCell=null;state.detailRowId=null;state.newRowDraft=null;['archivePanelOpen','notesPanelOpen','linksPanelOpen','rowTodoPanelOpen','settingsPanelOpen','columnChecklistPanelOpen','cdmpProvmattorPanelOpen','digprodPlanPanelOpen'].forEach(key=>state[key]=false);render();}});},
-    createLaunchDates: (collection) => createLaunchDateButton({supabase,collection}),
+    createPriceStrategySummary: () => strategyPriceLookup.createSummary(),
+    createLaunchDates: (collection,drop) => createLaunchDateButton({supabase,collection,drop}),
     app,
     settingsButton,
     state,

@@ -16,5 +16,17 @@ export function createStrategyPriceLookup({supabase}) {
     try{await pending;}finally{pending=null;}
   }
   function text(category){if(!category)return '—';if(failed)return 'Kunde inte hämtas';return values.get(category)||'—';}
-  return {load,text};
+  function createSummary(){
+    const group=document.createElement('div');group.className='price-strategy-summary';group.setAttribute('aria-label','Sortiment Category och prisintervall');
+    for(const name of ['Entry','Core','Premium','Hero']){
+      const item=document.createElement('div');item.className='price-strategy-summary__item';
+      const label=document.createElement('strong');label.textContent=name;
+      const interval=document.createElement('span');
+      const key=[...values.keys()].find(key=>key.trim().toLowerCase()===name.toLowerCase());
+      interval.textContent=failed?'Kunde inte hämtas':key?(values.get(key)||'—'):'—';
+      item.append(label,interval);group.append(item);
+    }
+    return group;
+  }
+  return {load,text,createSummary};
 }

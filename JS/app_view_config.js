@@ -55,13 +55,18 @@ export function configurePlanningViews({APP_CONFIG, canViewPreDesign, TODO_TABLE
     {name:'KVM-PRIS',field:'collection_price_sqm',type:'text',mods:{align:'right',readonly:false},default:''},
     {name:'PROD COST',field:'collection_price_prod_cost',type:'text',mods:{align:'right',readonly:true}},
     {name:'Landed Cost',field:'collection_price_landed',type:'text',mods:{align:'right',readonly:false},default:0},
-    {name:'MARKUP (%)',field:'collection_price_markup',type:'text',mods:{align:'right',readonly:false},default:''},
-    {name:'Xtra (%)',field:'collection_price_xtra',type:'text',mods:{align:'right',readonly:false},default:2},
+    {name:'Marginal',field:'__price_margin',type:'text',mods:{align:'right',readonly:true}},
+    {name:'EURO',field:'__price_euro',type:'text',mods:{align:'right',readonly:true}},
+    {name:'Xtra (%)',field:'collection_price_xtra',type:'text',hiddenInTable:true,mods:{align:'right',readonly:true},default:2},
     {name:'RRP',field:'collection_price_text',type:'text',width:'24ch',mods:{align:'left',displayMode:'text',readonly:false},default:''});
   preLaunchConfig.columns.splice(preLaunchConfig.columns.findIndex(c=>c.field==='collection_price_text')+1,0,{name:'Start Order',field:'__start_order',type:'text',mods:{align:'center',readonly:true}});
   for(const config of [preLaunchConfig,restoredPreLaunchConfig,APP_CONFIG.tables.LANSERINGSPLAN]) {
     if(!config.columns.some(column=>column.field==='kategori'))config.columns.push({name:'Kategori',field:'kategori',type:'dropdown_dev_kategori',hiddenInTable:true,mods:{align:'left',readonly:false},default:''});
   }
+  const priceNotesIndex=preLaunchConfig.columns.findIndex(column=>column.field==='collection_price_notes');
+  preLaunchConfig.columns[priceNotesIndex].hiddenInTable=true;
+  preLaunchConfig.columns.splice(priceNotesIndex,0,{name:'Säljkanal',field:'collection_price_channel',type:'text',mods:{align:'center',readonly:true},default:'B2C'});
+  preLaunchConfig.columns.forEach(column=>{if(['collection_price_category','__strategy_pricing'].includes(column.field))column.hiddenInTable=true;});
   APP_CONFIG.tables['PRE LANSERING'] = preLaunchConfig;
   APP_CONFIG.tables['FOLLOW UP 2']={...APP_CONFIG.tables.UTVECKLING,id:'collection_follow_up_2',dbTable:'collection_follow_up_2',title:'Collection Follow Up 2',columns:designColumns.filter(c=>!preLaunchFields.includes(c.field)).map(c=>({...c,mods:{...c.mods}}))};
   const followUp2Columns = APP_CONFIG.tables['FOLLOW UP 2'].columns;

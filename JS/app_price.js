@@ -1,5 +1,5 @@
-export function usesManualCost(row) { return ['softass','packaging'].includes(String(row?.kategori||'').trim().toLowerCase()); }
-export const PRICE_FIELDS = ['collection_price_xtra','collection_price_prod_cost','collection_price_size','collection_price_sqm','collection_price_landed','collection_price_markup','collection_price_text'];
+export function usesManualCost(row) { return ['softass','packaging'].includes(String(row?.kategori||'').trim().toLowerCase().replace(/\s+/g,'')); }
+export const PRICE_FIELDS = ['collection_price_prod_cost','collection_price_size','collection_price_sqm','collection_price_landed','collection_price_text','collection_price_channel'];
 export function priceNumber(value, signed = false) {
   const text = String(value ?? '').trim().replace(/\s/g,'').replace(/%$/, '').replace(',', '.');
   if (!text) return null;
@@ -17,27 +17,26 @@ export function productionCost(row) {
   const area = priceArea(row.collection_price_size);
   try { const sqm = priceNumber(row.collection_price_sqm); const value = area && sqm !== null ? area * sqm : null; return Number.isFinite(value) ? value : null; } catch { return null; }
 }
-export function pricePatch(row, field, value) {
-  let next = field === 'collection_price_size' ? value : priceNumber(value, field === 'collection_price_markup');
-  if(field==='collection_price_xtra'&&next===null)next=2;
-  if (field === 'collection_price_markup' && next !== null && next < -200) throw Error('MARKUP får inte vara lägre än -200 %.');
-  const patch = {[field]: field === 'collection_price_text' ? (next === null ? '' : String(next)) : next};
-  const updated = {...row, ...patch};
-  const area = priceArea(updated.collection_price_size);
-  const read = key => { try { return priceNumber(updated[key], key === 'collection_price_markup'); } catch { return null; } };
-  const sqm = read('collection_price_sqm'), markup = read('collection_price_markup'), rrp = read('collection_price_text');
-  const landed = read('collection_price_landed') ?? 0;
-  const production = productionCost(updated);
-  const cost = production === null ? null : production + landed;
-  const xtra = read('collection_price_xtra') ?? 2;
-  const extraFactor = 1 + xtra / 100;
-  const round = number => { if (!Number.isFinite(number)) throw Error('Beräkningen ger ett för stort tal.'); return Math.round(number * 100) / 100; };
-  if (field === 'collection_price_text') {
-    if (rrp !== null && cost > 0) patch.collection_price_markup = round((rrp / (cost * extraFactor) - 2) * 100);
-  } else if (cost !== null && markup !== null) {
-    patch.collection_price_text = String(round(cost * (2 + markup / 100) * extraFactor));
-  } else if (cost > 0 && rrp !== null && field !== 'collection_price_markup') {
-    patch.collection_price_markup = round((rrp / (cost * extraFactor) - 2) * 100);
+export function priceMetrics(row) {
+  const result={rrp:null,b2bNet:null,b2cNet:null,totalCost:null,margin:null,euro:null};
+  try {const value=priceNumber(row.collection_price_text);result.rrp=value===null?null:Math.round(value);}catch{}
+  if(result.rrp!==null){result.b2bNet=result.rrp*0.4;result.b2cNet=result.rrp*0.7;}
+  try {const production=productionCost(row),landed=priceNumber(row.collection_price_landed)??0;if(production!==null&&Number.isFinite(production+landed))result.totalCost=production+landed;}catch{}
+  const net=row.collection_price_channel==='B2B'?result.b2bNet:result.b2cNet;
+  if(net!==null&&result.totalCost!==null){
+    const euro=net-result.totalCost;result.euro=Number.isFinite(euro)?euro:null;
+    if(result.totalCost>0){const margin=net/result.totalCost*100-100;result.margin=Number.isFinite(margin)?margin:null;}
   }
-  return patch;
+  return result;
+}
+export function priceMargin(row) {return priceMetrics(row).margin;}
+export function formatPriceInteger(value) {return value===null?'—':Math.round(value).toLocaleString('sv-SE',{maximumFractionDigits:0});}
+export function pricePatch(row,field,value) {
+  if(!PRICE_FIELDS.includes(field))throw Error('Fältet kan inte ändras.');
+  if(field==='collection_price_channel'){
+    if(!['B2B','B2C'].includes(value))throw Error('Välj B2B eller B2C.');
+    return {[field]:value};
+  }
+  const next=field==='collection_price_size'?value:priceNumber(value);
+  return {[field]:field==='collection_price_text'?(next===null?'':String(Math.round(next))):next};
 }

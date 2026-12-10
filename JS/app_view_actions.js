@@ -1,6 +1,7 @@
 // Presentation/controller extraction. Existing callbacks and state transitions are preserved.
 export function createViewActions({
   state,
+  openNewPriceProduct,
   TODO_TABLE,
   LOCAL_TODO_TABLES,
   LANSERINGSPLAN_TIME_RULES_ENABLED,
@@ -29,6 +30,7 @@ export function createViewActions({
     const compactProductActions = ['UTVECKLING', 'FOLLOW UP 2'].includes(tableName) || (tableName === 'PRE DEV' && state.collectionVisionSelected);
     const wrap = document.createElement('div');
     wrap.className = 'view-actions';
+    if(tableName==='PRE LANSERING'&&!state.preLaunchSelected){wrap.append(createHeaderActionButton('Ny Produkt',openNewPriceProduct));return wrap;}
     if(tableName==='PRE LANSERING'){const hint=document.createElement('span');hint.className='side-panel__text';hint.textContent='Lägg till via Flytta till Collection Price i Collection Follow Up 2.';wrap.append(hint);return wrap;}
 
     if (tableName === 'LANSERINGSPLAN') {
